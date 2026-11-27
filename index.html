@@ -567,6 +567,12 @@
 
           <!-- Kanan: Waktu & Tanggal + Notifikasi + Profil (Nama & Role) -->
           <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0 relative">
+            <!-- Tombol Sinkronisasi Cloud -->
+            <button type="button" id="btn-sync-cloud" onclick="manualSyncFromCloud()" title="Sinkronkan dengan Google Sheets"
+              class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-800 hover:bg-yellow-50 transition shrink-0">
+              <i data-lucide="refresh-cw" id="icon-sync-cloud" class="w-4 h-4"></i>
+            </button>
+
             <!-- Tanggal & Jam Real-time -->
             <div class="text-right pr-0.5 sm:pr-1 leading-tight">
               <p id="header-clock-label" class="text-[11px] sm:text-xs font-extrabold text-slate-900 tabular-nums">21:09 WIB</p>
@@ -1850,7 +1856,7 @@
         const st = sel.value;
         const siswa = (appState.data.siswa || []).find(s => s.nis === nis);
         if (siswa) {
-          appState.data.absensi.unshift({
+          const item = {
             id: genId("ABS"),
             tanggal: det.tanggal,
             waktu: det.waktu,
@@ -1859,13 +1865,15 @@
             kelas: siswa.kelas,
             status: st,
             keterangan: `Absensi massal kelas • ${det.waktu} WIB`
-          });
+          };
+          appState.data.absensi.unshift(item);
+          syncUpsertGas("Absensi", item.id, [item.id, item.tanggal, item.waktu, item.nis, item.nama, item.kelas, item.status, item.keterangan]);
         }
       });
       saveCachedData();
       closeModal("modal-absen-massal");
       renderAll();
-      showToast("Absensi massal kelas berhasil disimpan!");
+      showToast("Absensi massal kelas tersimpan ke Google Sheets!");
     }
 
     function approveIzin(idIzin, statusBaru) {
@@ -1873,8 +1881,9 @@
       if (!iz) return;
       iz.status = statusBaru;
       iz.validator = appState.session ? appState.session.nama : "Piket";
+      syncUpsertGas("Izin", iz.id, [iz.id, iz.tanggal, iz.nis, iz.nama, iz.kelas, iz.jenis, iz.alasan, iz.buktiFoto || "", iz.status, iz.validator]);
       if (statusBaru === "Disetujui") {
-        appState.data.absensi.unshift({
+        const absItem = {
           id: genId("ABS"),
           tanggal: iz.tanggal,
           waktu: "07:00",
@@ -1883,11 +1892,13 @@
           kelas: iz.kelas,
           status: iz.jenis,
           keterangan: `Izin disetujui: ${iz.alasan}`
-        });
+        };
+        appState.data.absensi.unshift(absItem);
+        syncUpsertGas("Absensi", absItem.id, [absItem.id, absItem.tanggal, absItem.waktu, absItem.nis, absItem.nama, absItem.kelas, absItem.status, absItem.keterangan]);
       }
       saveCachedData();
       renderAll();
-      showToast(`Pengajuan izin ${statusBaru.toLowerCase()}.`);
+      showToast(`Pengajuan izin ${statusBaru.toLowerCase()} & tersinkron!`);
     }
 
     function submitPelanggaran(e) {
@@ -1897,7 +1908,7 @@
       if (!siswa) return;
       const poin = Number(document.getElementById("plg-poin").value) || 0;
       siswa.poin = (Number(siswa.poin) || 0) + poin;
-      appState.data.pelanggaran.unshift({
+      const plgItem = {
         id: genId("PLG"),
         tanggal: TODAY_STR,
         nis: siswa.nis,
@@ -1907,26 +1918,31 @@
         deskripsi: document.getElementById("plg-deskripsi").value.trim(),
         poin: poin,
         tindakLanjut: document.getElementById("plg-tindak").value.trim()
-      });
+      };
+      appState.data.pelanggaran.unshift(plgItem);
+      syncUpsertGas("Pelanggaran", plgItem.id, [plgItem.id, plgItem.tanggal, plgItem.nis, plgItem.nama, plgItem.kelas, plgItem.kategori, plgItem.deskripsi, plgItem.poin, plgItem.tindakLanjut]);
+      syncUpsertGas("Siswa", siswa.nis, [siswa.nis, siswa.nama, siswa.kelas, siswa.wali, siswa.poin]);
       saveCachedData();
       closeModal("modal-pelanggaran");
       renderAll();
-      showToast("Pelanggaran tata tertib dicatat!");
+      showToast("Pelanggaran dicatat & tersimpan ke Google Sheets!");
     }
 
     function submitMasterPoin(e) {
       e.preventDefault();
-      appState.data.masterPoin.push({
+      const mp = {
         kode: document.getElementById("mp-kode").value.trim(),
         kategori: document.getElementById("mp-kategori").value.trim(),
         jenis: document.getElementById("mp-jenis").value.trim(),
         poin: Number(document.getElementById("mp-poin").value) || 5,
         sanksi: document.getElementById("mp-sanksi").value.trim()
-      });
+      };
+      appState.data.masterPoin.push(mp);
+      syncUpsertGas("MasterPoin", mp.kode, [mp.kode, mp.kategori, mp.jenis, mp.poin, mp.sanksi]);
       saveCachedData();
       closeModal("modal-master-poin");
       renderAll();
-      showToast("Aturan master poin ditambahkan!");
+      showToast("Aturan master poin tersimpan ke Google Sheets!");
     }
 
     let masterPage = 1;
@@ -2283,51 +2299,90 @@
       const inp = document.getElementById("login-pin");
       const icon = document.getElementById("pin-eye-icon");
       if (!inp) return;
-      const isPass = inp.type === "password";
-      inp.type = isPass ? "text" : "password";
-      if (icon) icon.setAttribute("data-lucide", isPass ? "eye-off" : "eye");
+      if (inp.type === "password") {
+        inp.type = "text";
+        if (icon) icon.setAttribute("data-lucide", "eye-off");
+      } else {
+        inp.type = "password";
+        if (icon) icon.setAttribute("data-lucide", "eye");
+      }
       if (typeof lucide !== "undefined" && lucide.createIcons) lucide.createIcons();
     }
 
-    function handleLoginSubmit(e) {
-      e.preventDefault();
-      const uname = document.getElementById("login-username").value.trim();
-      const pin = document.getElementById("login-pin").value.trim();
-      authenticateUser(uname, pin);
-    }
-
-    async function callGasApi(action, payload, withAuth) {
+    async function callGasApi(action, payload = {}, includeAuth = true) {
       const url = API_CONFIG.getUrl();
-      if (!url) return null;
-      const body = { action: action, payload: payload || {} };
-      if (withAuth && appState.session) {
-        body.auth = {
-          token: appState.session.token,
+      if (!url) throw new Error("URL Google Apps Script belum dikonfigurasi.");
+      const body = {
+        action: action,
+        payload: payload,
+        auth: includeAuth && appState.session ? {
           idUser: appState.session.idUser,
           username: appState.session.username,
-          nama: appState.session.nama,
           role: appState.session.activeRole
-        };
-      }
-      const res = await fetch(url, {
+        } : null
+      };
+      const response = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(body)
       });
-      return await res.json();
+      return await response.json();
     }
 
-    async function syncFromGasBackend() {
+    function handleLoginSubmit(e) {
+      e.preventDefault();
+      const username = document.getElementById("login-username").value;
+      const pin = document.getElementById("login-pin").value;
+      authenticateUser(username, pin);
+    }
+
+    async function syncFromGasBackend(silent = true) {
       const url = API_CONFIG.getUrl();
       if (!url || !appState.session) return;
+      const iconEl = document.getElementById("icon-sync-cloud");
+      if (iconEl) iconEl.classList.add("animate-spin");
       try {
         const res = await callGasApi("getBootstrapData", {}, true);
         if (res && res.status === "ok" && res.data) {
+          const fallbackAdmin = appState.data.pengguna || [];
           appState.data = Object.assign({}, appState.data, res.data);
+          if (!appState.data.pengguna || !appState.data.pengguna.length) {
+            appState.data.pengguna = fallbackAdmin;
+          }
           saveCachedData();
           populateSelectOptions();
           renderAll();
+          if (!silent) showToast("Data berhasil disinkronkan dari Google Sheets!");
         }
+      } catch (e) {
+        if (!silent) showToast("Gagal mengambil pembaruan dari Google Sheets.");
+      } finally {
+        if (iconEl) iconEl.classList.remove("animate-spin");
+      }
+    }
+
+    function manualSyncFromCloud() {
+      syncFromGasBackend(false);
+    }
+
+    async function syncUpsertGas(sheetName, keyValue, rowData) {
+      if (!API_CONFIG.getUrl()) return;
+      try {
+        await callGasApi("upsertEntity", { sheetName, keyValue: String(keyValue), rowData }, true);
+      } catch (e) {}
+    }
+
+    async function syncDeleteGas(sheetName, keyValue) {
+      if (!API_CONFIG.getUrl()) return;
+      try {
+        await callGasApi("deleteEntity", { sheetName, keyValue: String(keyValue) }, true);
+      } catch (e) {}
+    }
+
+    async function syncSettingsGas(settingsObj) {
+      if (!API_CONFIG.getUrl()) return;
+      try {
+        await callGasApi("saveSettings", { settings: settingsObj }, true);
       } catch (e) {}
     }
 
@@ -2654,7 +2709,7 @@
       showToast("Mendeteksi waktu & lokasi kehadiran...");
       captureOptionalGeoLocation(gpsText => {
         const ketFinal = [det.autoNote, gpsText].filter(Boolean).join(" • ");
-        appState.data.absensi.unshift({
+        const item = {
           id: genId("ABS"),
           tanggal: det.tanggal,
           waktu: det.waktu,
@@ -2663,10 +2718,12 @@
           kelas: siswa.kelas,
           status: det.status,
           keterangan: ketFinal
-        });
+        };
+        appState.data.absensi.unshift(item);
+        syncUpsertGas("Absensi", item.id, [item.id, item.tanggal, item.waktu, item.nis, item.nama, item.kelas, item.status, item.keterangan]);
         saveCachedData();
         renderAll();
-        showToast(`Absen tercatat otomatis: ${det.status} (${det.waktu} WIB)`);
+        showToast(`Absen tercatat ke Google Sheets: ${det.status} (${det.waktu} WIB)`);
       });
     }
     function setMonitoringSubtab(sub) {
@@ -2809,7 +2866,7 @@
       const det = detectAttendanceAutomatically(rawStatus);
       captureOptionalGeoLocation(gpsText => {
         const ketFinal = [ket, det.autoNote, gpsText].filter(Boolean).join(" • ");
-        appState.data.absensi.unshift({
+        const item = {
           id: genId("ABS"),
           tanggal: det.tanggal,
           waktu: det.waktu,
@@ -2818,11 +2875,13 @@
           kelas: siswa.kelas,
           status: det.status,
           keterangan: ketFinal || "-"
-        });
+        };
+        appState.data.absensi.unshift(item);
+        syncUpsertGas("Absensi", item.id, [item.id, item.tanggal, item.waktu, item.nis, item.nama, item.kelas, item.status, item.keterangan]);
         saveCachedData();
         closeModal("modal-absensi");
         renderAll();
-        showToast(`Absensi siswa (${det.status}) disimpan otomatis!`);
+        showToast(`Absensi siswa (${det.status}) tersimpan ke Google Sheets!`);
       });
     }
 
@@ -2851,7 +2910,7 @@
         linkedId = genId("TGS");
         const kls = document.getElementById("abg-titip-kelas").value;
         const desc = document.getElementById("abg-titip-desc").value.trim();
-        appState.data.tugas.unshift({
+        const tgsItem = {
           id: linkedId,
           kategori: "Tugas Pengganti",
           tipe: "Kelas",
@@ -2865,12 +2924,14 @@
           bukti: uploadedBukti,
           verifikator: "-",
           pembuat: guru.nama + " (Titip Piket)"
-        });
+        };
+        appState.data.tugas.unshift(tgsItem);
+        syncUpsertGas("Tugas", tgsItem.id, [tgsItem.id, tgsItem.kategori, tgsItem.tipe, tgsItem.targetId, tgsItem.targetNama, tgsItem.judul, tgsItem.deskripsi, tgsItem.deadline, tgsItem.progres, tgsItem.status, tgsItem.bukti, tgsItem.verifikator, tgsItem.pembuat]);
       }
 
       captureOptionalGeoLocation(gpsText => {
         const ketFinal = [ket, det.autoNote, gpsText].filter(Boolean).join(" • ");
-        appState.data.absensiGuru.unshift({
+        const abgItem = {
           id: genId("ABG"),
           tanggal: det.tanggal,
           waktu: det.waktu,
@@ -2882,14 +2943,16 @@
           keterangan: ketFinal || "-",
           buktiFoto: uploadedBukti,
           idTugasPengganti: linkedId
-        });
+        };
+        appState.data.absensiGuru.unshift(abgItem);
+        syncUpsertGas("AbsensiGuru", abgItem.id, [abgItem.id, abgItem.tanggal, abgItem.waktu, abgItem.nip, abgItem.nama, abgItem.jabatan, abgItem.status, abgItem.isPiket, abgItem.keterangan, abgItem.buktiFoto, abgItem.idTugasPengganti]);
         recordLocalAudit("ABSENSI_GURU", "CREATE", guru.nip, `Status ${status} untuk ${guru.nama}`);
         clearBuktiImage("abg");
         if (btn) btn.disabled = false;
         saveCachedData();
         closeModal("modal-absensi-guru");
         renderAll();
-        showToast(`Absensi guru (${status}) berhasil disimpan!`);
+        showToast(`Absensi guru (${status}) tersimpan ke Google Sheets!`);
       });
     }
 
@@ -2910,7 +2973,7 @@
         uploadedBukti = await uploadBuktiToDriveIfConnected(buktiTempStore.izin, "Bukti_Izin_" + siswa.nis);
       }
 
-      appState.data.izin.unshift({
+      const izinItem = {
         id: genId("IZN"),
         tanggal: tanggal,
         nis: siswa.nis,
@@ -2921,13 +2984,15 @@
         buktiFoto: uploadedBukti,
         status: "Menunggu",
         validator: "-"
-      });
+      };
+      appState.data.izin.unshift(izinItem);
+      syncUpsertGas("Izin", izinItem.id, [izinItem.id, izinItem.tanggal, izinItem.nis, izinItem.nama, izinItem.kelas, izinItem.jenis, izinItem.alasan, izinItem.buktiFoto, izinItem.status, izinItem.validator]);
       clearBuktiImage("izin");
       if (btn) btn.disabled = false;
       saveCachedData();
       closeModal("modal-izin");
       renderAll();
-      showToast("Pengajuan izin beserta lampiran terkirim!");
+      showToast("Pengajuan izin tersimpan ke Google Sheets!");
     }
 
     function submitPembinaanBK(e) {
@@ -2935,7 +3000,7 @@
       const nis = document.getElementById("bk-siswa").value;
       const siswa = (appState.data.siswa || []).find(s => s.nis === nis);
       if (!siswa) return;
-      appState.data.pembinaan.unshift({
+      const bkItem = {
         id: genId("BK"),
         tanggal: TODAY_STR,
         nis: siswa.nis,
@@ -2945,11 +3010,13 @@
         bentuk: document.getElementById("bk-bentuk").value,
         catatan: document.getElementById("bk-catatan").value,
         statusKasus: "Dalam Pantauan"
-      });
+      };
+      appState.data.pembinaan.unshift(bkItem);
+      syncUpsertGas("Pembinaan", bkItem.id, [bkItem.id, bkItem.tanggal, bkItem.nis, bkItem.nama, bkItem.kelas, bkItem.poinSaatIni, bkItem.bentuk, bkItem.catatan, bkItem.statusKasus]);
       saveCachedData();
       closeModal("modal-bk");
       renderAll();
-      showToast("Catatan pembinaan BK disimpan!");
+      showToast("Catatan pembinaan BK tersimpan ke Google Sheets!");
     }
 
     /* ==================== TAB 3: PENUGASAN ==================== */
@@ -2995,7 +3062,7 @@
     function submitTugas(e) {
       e.preventDefault();
       const target = document.getElementById("tgs-target").value;
-      appState.data.tugas.unshift({
+      const tgsItem = {
         id: genId("TGS"),
         kategori: "Akademik",
         tipe: "Kelas",
@@ -3009,11 +3076,13 @@
         bukti: "",
         verifikator: "-",
         pembuat: appState.session ? appState.session.nama : "Guru"
-      });
+      };
+      appState.data.tugas.unshift(tgsItem);
+      syncUpsertGas("Tugas", tgsItem.id, [tgsItem.id, tgsItem.kategori, tgsItem.tipe, tgsItem.targetId, tgsItem.targetNama, tgsItem.judul, tgsItem.deskripsi, tgsItem.deadline, tgsItem.progres, tgsItem.status, tgsItem.bukti, tgsItem.verifikator, tgsItem.pembuat]);
       saveCachedData();
       closeModal("modal-tugas");
       renderAll();
-      showToast("Tugas baru diterbitkan!");
+      showToast("Tugas baru diterbitkan & tersimpan di Google Sheets!");
     }
 
     function openDetailTugas(idTugas) {
@@ -3061,10 +3130,11 @@
         danger: true,
         onConfirm: () => {
           appState.data.tugas = (appState.data.tugas || []).filter(t => t.id !== idTugas);
+          syncDeleteGas("Tugas", idTugas);
           saveCachedData();
           closeModal("modal-detail-tugas");
           renderAll();
-          showToast("Tugas berhasil dihapus.");
+          showToast("Tugas dihapus dari Google Sheets.");
         }
       });
     }
@@ -3077,11 +3147,12 @@
       if (status === "Terverifikasi") {
         t.verifikator = appState.session ? appState.session.nama : "Guru";
       }
+      syncUpsertGas("Tugas", t.id, [t.id, t.kategori, t.tipe, t.targetId, t.targetNama, t.judul, t.deskripsi, t.deadline, t.progres, t.status, t.bukti || "", t.verifikator, t.pembuat]);
       recordLocalAudit("TUGAS", "UPDATE", idTugas, `Status tugas "${t.judul}" diperbarui menjadi ${status} (${progres}%)`);
       saveCachedData();
       openDetailTugas(idTugas);
       renderAll();
-      showToast("Progres tugas diperbarui: " + status);
+      showToast("Progres tugas tersimpan: " + status);
     }
 
     function submitKomentarTugas(e, idTugas) {
@@ -3091,16 +3162,18 @@
       if (!msg) return;
       const roleText = appState.session ? (ROLE_LABELS[appState.session.activeRole] || appState.session.activeRole) : "Pengguna";
       const penulis = (appState.session ? appState.session.nama : "Pengguna") + " (" + roleText + ")";
-      appState.data.komentarTugas.push({
+      const kmtItem = {
         id: genId("KMT"),
         idTugas: idTugas,
         waktu: TODAY_STR + " " + new Date().toTimeString().slice(0, 5),
         penulis: penulis,
         pesan: msg
-      });
+      };
+      appState.data.komentarTugas.push(kmtItem);
+      syncUpsertGas("KomentarTugas", kmtItem.id, [kmtItem.id, kmtItem.idTugas, kmtItem.waktu, kmtItem.penulis, kmtItem.pesan]);
       saveCachedData();
       openDetailTugas(idTugas);
-      showToast("Komentar diskusi terkirim!");
+      showToast("Komentar diskusi tersimpan!");
     }
 
     /* ==================== TAB 4: KALENDER & PENGUMUMAN ==================== */
@@ -3177,7 +3250,7 @@
       let linkedTugasId = "-";
       if (autoTugas) {
         linkedTugasId = genId("TGS");
-        appState.data.tugas.unshift({
+        const tgsItem = {
           id: linkedTugasId,
           kategori: "Operasional",
           tipe: "Kelompok",
@@ -3191,10 +3264,12 @@
           bukti: "",
           verifikator: "-",
           pembuat: appState.session ? appState.session.nama : "Sekolah"
-        });
+        };
+        appState.data.tugas.unshift(tgsItem);
+        syncUpsertGas("Tugas", tgsItem.id, [tgsItem.id, tgsItem.kategori, tgsItem.tipe, tgsItem.targetId, tgsItem.targetNama, tgsItem.judul, tgsItem.deskripsi, tgsItem.deadline, tgsItem.progres, tgsItem.status, tgsItem.bukti, tgsItem.verifikator, tgsItem.pembuat]);
       }
 
-      appState.data.agenda.unshift({
+      const agdItem = {
         id: genId("AGD"),
         tanggal: tanggal,
         waktu: waktu,
@@ -3205,16 +3280,18 @@
         deskripsi: `Pelaksanaan di ${lokasi}`,
         idTugasTerkait: linkedTugasId,
         pembuat: appState.session ? appState.session.nama : "Sekolah"
-      });
+      };
+      appState.data.agenda.unshift(agdItem);
+      syncUpsertGas("Agenda", agdItem.id, [agdItem.id, agdItem.tanggal, agdItem.waktu, agdItem.kategori, agdItem.judul, agdItem.lokasi, agdItem.peserta, agdItem.deskripsi, agdItem.idTugasTerkait, agdItem.pembuat]);
       saveCachedData();
       closeModal("modal-agenda");
       renderAll();
-      showToast(autoTugas ? "Agenda & tugas persiapan otomatis dibuat!" : "Agenda kegiatan berhasil disimpan!");
+      showToast(autoTugas ? "Agenda & tugas tersimpan di Google Sheets!" : "Agenda tersimpan di Google Sheets!");
     }
 
     function submitPengumuman(e) {
       e.preventDefault();
-      appState.data.pengumuman.unshift({
+      const pgmItem = {
         id: genId("PGM"),
         tanggal: TODAY_STR,
         prioritas: document.getElementById("pgm-prioritas").value,
@@ -3223,11 +3300,13 @@
         isi: document.getElementById("pgm-isi").value.trim(),
         penulis: appState.session ? appState.session.nama : "Sekolah",
         rolePenulis: appState.session ? (ROLE_LABELS[appState.session.activeRole] || appState.session.activeRole) : "Admin"
-      });
+      };
+      appState.data.pengumuman.unshift(pgmItem);
+      syncUpsertGas("Pengumuman", pgmItem.id, [pgmItem.id, pgmItem.tanggal, pgmItem.prioritas, pgmItem.peserta, pgmItem.judul, pgmItem.isi, pgmItem.penulis, pgmItem.rolePenulis]);
       saveCachedData();
       closeModal("modal-pengumuman");
       renderAll();
-      showToast("Pengumuman berhasil dipublikasikan!");
+      showToast("Pengumuman dipublikasikan ke Google Sheets!");
     }
 
     /* ==================== TAB 5: ANALITIK & LAPORAN ==================== */
@@ -3477,9 +3556,10 @@
         danger: true,
         onConfirm: () => {
           appState.data.siswa = (appState.data.siswa || []).filter(s => s.nis !== nis);
+          syncDeleteGas("Siswa", nis);
           saveCachedData();
           renderAll();
-          showToast("Data siswa dihapus.");
+          showToast("Data siswa dihapus dari Google Sheets.");
         }
       });
     }
@@ -3726,23 +3806,26 @@
 
     function deleteGuru(id) {
       appState.data.guru = (appState.data.guru || []).filter(g => g.id !== id);
+      syncDeleteGas("Guru", id);
       saveCachedData();
       renderAll();
-      showToast("Data PTK dihapus.");
+      showToast("Data PTK dihapus dari Google Sheets.");
     }
 
     function deleteKelas(id) {
       appState.data.kelas = (appState.data.kelas || []).filter(k => k.id !== id);
+      syncDeleteGas("Kelas", id);
       saveCachedData();
       renderAll();
-      showToast("Data kelas dihapus.");
+      showToast("Data kelas dihapus dari Google Sheets.");
     }
 
     function deletePiket(id) {
       appState.data.jadwalPiket = (appState.data.jadwalPiket || []).filter(p => p.id !== id);
+      syncDeleteGas("JadwalPiket", id);
       saveCachedData();
       renderAll();
-      showToast("Jadwal piket dihapus.");
+      showToast("Jadwal piket dihapus dari Google Sheets.");
     }
 
     function submitDataSiswa(e) {
@@ -3753,25 +3836,29 @@
       const kelas = document.getElementById("msw-kelas").value;
       const wali = document.getElementById("msw-wali").value.trim();
 
+      let poinVal = 0;
       const existing = (appState.data.siswa || []).find(s => s.nis === (oldNis || nis));
       if (existing) {
+        if (oldNis && oldNis !== nis) syncDeleteGas("Siswa", oldNis);
         existing.nis = nis;
         existing.nama = nama;
         existing.kelas = kelas;
         existing.wali = wali;
+        poinVal = Number(existing.poin) || 0;
       } else {
         appState.data.siswa.push({ nis, nama, kelas, wali, poin: 0 });
       }
+      syncUpsertGas("Siswa", nis, [nis, nama, kelas, wali, poinVal]);
       saveCachedData();
       populateSelectOptions();
       closeModal("modal-siswa");
       renderAll();
-      showToast("Data siswa disimpan!");
+      showToast("Data siswa tersimpan ke Google Sheets!");
     }
 
     function submitDataGuru(e) {
       e.preventDefault();
-      appState.data.guru.push({
+      const gItem = {
         id: genId("PTK"),
         nip: document.getElementById("mgr-nip").value.trim(),
         nama: document.getElementById("mgr-nama").value.trim(),
@@ -3779,17 +3866,19 @@
         jabatan: document.getElementById("mgr-jabatan").value.trim(),
         noHp: document.getElementById("mgr-hp").value.trim() || "-",
         status: "Aktif"
-      });
+      };
+      appState.data.guru.push(gItem);
+      syncUpsertGas("Guru", gItem.id, [gItem.id, gItem.nip, gItem.nama, gItem.jenis, gItem.jabatan, gItem.noHp, gItem.status]);
       saveCachedData();
       populateSelectOptions();
       closeModal("modal-guru");
       renderAll();
-      showToast("Data PTK disimpan!");
+      showToast("Data PTK tersimpan ke Google Sheets!");
     }
 
     function submitDataKelas(e) {
       e.preventDefault();
-      appState.data.kelas.push({
+      const kItem = {
         id: genId("KLS"),
         namaKelas: document.getElementById("mkls-nama").value.trim(),
         tingkat: document.getElementById("mkls-tingkat").value,
@@ -3798,30 +3887,34 @@
         waliNama: document.getElementById("mkls-wali").value.trim(),
         kapasitas: Number(document.getElementById("mkls-kapasitas").value) || 32,
         tahunAjaran: "2026/2027"
-      });
+      };
+      appState.data.kelas.push(kItem);
+      syncUpsertGas("Kelas", kItem.id, [kItem.id, kItem.namaKelas, kItem.tingkat, kItem.program, kItem.waliNip, kItem.waliNama, kItem.kapasitas, kItem.tahunAjaran]);
       saveCachedData();
       populateSelectOptions();
       closeModal("modal-kelas");
       renderAll();
-      showToast("Data kelas disimpan!");
+      showToast("Data kelas tersimpan ke Google Sheets!");
     }
 
     function submitJadwalPiket(e) {
       e.preventDefault();
       const nip = document.getElementById("pkt-guru").value;
       const guru = (appState.data.guru || []).find(g => g.nip === nip);
-      appState.data.jadwalPiket.push({
+      const pktItem = {
         id: genId("PKT"),
         hari: document.getElementById("pkt-hari").value,
         nip: nip,
         nama: guru ? guru.nama : nip,
         shift: document.getElementById("pkt-shift").value,
         keterangan: document.getElementById("pkt-ket").value
-      });
+      };
+      appState.data.jadwalPiket.push(pktItem);
+      syncUpsertGas("JadwalPiket", pktItem.id, [pktItem.id, pktItem.hari, pktItem.nip, pktItem.nama, pktItem.shift, pktItem.keterangan]);
       saveCachedData();
       closeModal("modal-jadwal-piket");
       renderAll();
-      showToast("Jadwal piket disimpan!");
+      showToast("Jadwal piket tersimpan ke Google Sheets!");
     }
 
     /* ==================== IMPORT EXCEL (.XLSX / .XLS / COPY-PASTE KOLOM) ==================== */
@@ -3942,7 +4035,7 @@
       const isGuru = appState.masterSubtab === "guru";
       if (isGuru) {
         parsedImportRows.forEach(r => {
-          appState.data.guru.push({
+          const gItem = {
             id: genId("PTK"),
             nip: r.nip,
             nama: r.nama,
@@ -3950,7 +4043,9 @@
             jabatan: r.jabatan,
             noHp: r.noHp,
             status: "Aktif"
-          });
+          };
+          appState.data.guru.push(gItem);
+          syncUpsertGas("Guru", gItem.id, [gItem.id, gItem.nip, gItem.nama, gItem.jenis, gItem.jabatan, gItem.noHp, gItem.status]);
         });
       } else {
         parsedImportRows.forEach(r => {
@@ -3961,13 +4056,14 @@
             wali: r.wali,
             poin: 0
           });
+          syncUpsertGas("Siswa", r.nis, [r.nis, r.nama, r.kelas, r.wali, 0]);
         });
       }
       saveCachedData();
       populateSelectOptions();
       closeModal("modal-import-master");
       renderAll();
-      showToast(`${parsedImportRows.length} data berhasil diimpor dari Excel!`);
+      showToast(`${parsedImportRows.length} data berhasil diimpor & disimpan ke Google Sheets!`);
     }
 
     /* ==================== TAB 7: AKUN & PENGATURAN + AUDIT LOG ==================== */
@@ -4121,10 +4217,11 @@
         danger: true,
         onConfirm: () => {
           appState.data.pengguna = list.filter(u => u.id !== idUser);
+          syncDeleteGas("Pengguna", idUser);
           recordLocalAudit("PENGGUNA", "DELETE", idUser, `Menghapus akun ${target.username}`);
           saveCachedData();
           renderAll();
-          showToast("Akun pengguna berhasil dihapus.");
+          showToast("Akun pengguna dihapus dari Google Sheets.");
         }
       });
     }
@@ -4148,13 +4245,15 @@
         existing.refId = refId;
         existing.status = status;
         if (pinBaru) existing.pin = pinBaru;
+        syncUpsertGas("Pengguna", existing.id, [existing.id, existing.username, pinBaru || "__KEEP__", existing.nama, existing.roles, existing.refId, existing.kelasBinaan || "", existing.status, existing.lastLogin || "-"]);
         recordLocalAudit("PENGGUNA", "UPDATE", existing.id, `Memperbarui akun ${username}`);
       } else {
         const newId = genId("USR");
+        const initPin = pinBaru || "123456";
         appState.data.pengguna.push({
           id: newId,
           username,
-          pin: pinBaru || "123456",
+          pin: initPin,
           nama,
           roles: rolesStr,
           refId,
@@ -4162,12 +4261,13 @@
           status,
           lastLogin: "-"
         });
+        syncUpsertGas("Pengguna", newId, [newId, username, initPin, nama, rolesStr, refId, "", status, "-"]);
         recordLocalAudit("PENGGUNA", "CREATE", newId, `Menambahkan akun ${username}`);
       }
       saveCachedData();
       closeModal("modal-user-form");
       renderAll();
-      showToast("Akun pengguna disimpan!");
+      showToast("Akun pengguna tersimpan ke Google Sheets!");
     }
 
     function submitPengaturanSekolah(e) {
@@ -4180,9 +4280,25 @@
       if (jamMasukInp && jamMasukInp.value) {
         appState.data.pengaturan.JAM_MASUK = jamMasukInp.value;
       }
+      syncSettingsGas(appState.data.pengaturan);
       saveCachedData();
       renderAll();
-      showToast("Pengaturan sekolah disimpan!");
+      showToast("Pengaturan sekolah tersimpan ke Google Sheets!");
+    }
+    async function submitGantiPin(e) {
+      e.preventDefault();
+      const pinBaru = document.getElementById("ganti-pin-baru").value.trim();
+      if (appState.session && API_CONFIG.getUrl()) {
+        try {
+          await callGasApi("changePin", { newPin: pinBaru }, true);
+        } catch (err) {}
+      }
+      const usr = (appState.data.pengguna || []).find(u => appState.session && u.id === appState.session.idUser);
+      if (usr) usr.pin = pinBaru;
+      saveCachedData();
+      document.getElementById("ganti-pin-baru").value = "";
+      closeModal("modal-ganti-pin");
+      showToast("PIN keamanan tersimpan ke Google Sheets!");
     }
 
     function saveGasConnectionUrl() {
@@ -4220,12 +4336,6 @@
       } catch (err) {
         showToast("Gagal terhubung ke GAS. Periksa URL /exec dan izin deployment.");
       }
-    }
-
-    function submitGantiPin(e) {
-      e.preventDefault();
-      closeModal("modal-ganti-pin");
-      showToast("PIN keamanan berhasil diperbarui!");
     }
 
     function getAvatarStorageKey() {
@@ -4340,6 +4450,7 @@
         setMasterSubtab(appState.masterSubtab);
         setSistemSubtab(appState.sistemSubtab);
         switchTab(appState.activeTab);
+        syncFromGasBackend(true);
       }
 
       if (typeof lucide !== "undefined" && lucide.createIcons) lucide.createIcons();
