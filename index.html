@@ -736,17 +736,17 @@
         <section id="tab-monitoring" class="tab-section hidden space-y-4 sm:space-y-5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <h3 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">Monitoring & Kedisiplinan</h3>
-            <div id="monitoring-contextual-actions" class="flex flex-wrap gap-2"></div>
+            <div id="monitoring-contextual-actions" class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 w-full sm:w-auto"></div>
           </div>
 
-          <!-- Sub-tab Pills (Wrap Rapi di Mobile & Desktop tanpa perlu geser tersembunyi) -->
-          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-            <button type="button" data-msub="absensi" onclick="setMonitoringSubtab('absensi')" class="msub-btn nb-btn-press btn-brand-solid px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold">Absensi Siswa</button>
-            <button type="button" id="msub-btn-guru" data-msub="absensi_guru" onclick="setMonitoringSubtab('absensi_guru')" class="msub-btn btn-secondary-surface px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold">Absensi Guru</button>
-            <button type="button" data-msub="izin" onclick="setMonitoringSubtab('izin')" class="msub-btn btn-secondary-surface px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold">Izin</button>
-            <button type="button" data-msub="pelanggaran" onclick="setMonitoringSubtab('pelanggaran')" class="msub-btn btn-secondary-surface px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold">Pelanggaran</button>
-            <button type="button" data-msub="bk" onclick="setMonitoringSubtab('bk')" class="msub-btn btn-secondary-surface px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold">Bina BK</button>
-            <button type="button" data-msub="poin" onclick="setMonitoringSubtab('poin')" class="msub-btn btn-secondary-surface px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold">Master Poin</button>
+          <!-- Sub-tab Pills (Grid 3 Kolom Simetris di Mobile, Horizontal Rapi di Desktop) -->
+          <div class="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-1.5 sm:gap-2">
+            <button type="button" data-msub="absensi" onclick="setMonitoringSubtab('absensi')" class="msub-btn nb-btn-press btn-brand-solid px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold text-center justify-center truncate">Absensi Siswa</button>
+            <button type="button" id="msub-btn-guru" data-msub="absensi_guru" onclick="setMonitoringSubtab('absensi_guru')" class="msub-btn btn-secondary-surface px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold text-center justify-center truncate">Absensi Guru</button>
+            <button type="button" data-msub="izin" onclick="setMonitoringSubtab('izin')" class="msub-btn btn-secondary-surface px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold text-center justify-center truncate">Izin</button>
+            <button type="button" data-msub="pelanggaran" onclick="setMonitoringSubtab('pelanggaran')" class="msub-btn btn-secondary-surface px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold text-center justify-center truncate">Pelanggaran</button>
+            <button type="button" data-msub="bk" onclick="setMonitoringSubtab('bk')" class="msub-btn btn-secondary-surface px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold text-center justify-center truncate">Bina BK</button>
+            <button type="button" data-msub="poin" onclick="setMonitoringSubtab('poin')" class="msub-btn btn-secondary-surface px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold text-center justify-center truncate">Master Poin</button>
           </div>
 
           <div id="monitoring-content-list" class="space-y-2.5"></div>
@@ -1025,6 +1025,13 @@
         <h4 class="text-sm font-extrabold text-slate-900">Absensi Harian Guru / PTK</h4>
         <button type="button" onclick="closeModal('modal-absensi-guru')" class="p-1.5 rounded-xl bg-slate-100 border border-slate-900 text-slate-900"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
+      <div class="info-box-emerald p-3 rounded-xl flex items-center justify-between gap-2">
+        <div>
+          <p class="text-[11px] font-extrabold text-slate-900">Deteksi Otomatis Aktif</p>
+          <p id="abg-auto-detect-info" class="text-[10px] font-semibold text-slate-700">Waktu WIB, status keterlambatan & lokasi perangkat dicatat otomatis.</p>
+        </div>
+        <span class="px-2 py-0.5 rounded-full bg-white border border-slate-900 text-[10px] font-extrabold shrink-0">AUTO</span>
+      </div>
       <div>
         <label class="text-xs font-extrabold text-slate-900">Nama Guru / PTK</label>
         <select id="abg-guru" required class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-bold"></select>
@@ -1033,6 +1040,7 @@
         <div>
           <label class="text-xs font-extrabold text-slate-900">Status Kehadiran</label>
           <select id="abg-status" onchange="toggleTitipTugasBox()" required class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-bold">
+            <option value="AUTO">Otomatis (Sesuai Jam Masuk)</option>
             <option value="Hadir">Hadir</option>
             <option value="Terlambat">Terlambat</option>
             <option value="Izin">Izin</option>
@@ -1053,7 +1061,16 @@
       </div>
 
       <div id="abg-titip-tugas-box" class="hidden info-box-amber p-4 rounded-2xl space-y-3">
-        <p class="text-xs font-extrabold text-slate-900">Titip Tugas Pengganti (Tampil di Piket & Siswa)</p>
+        <p class="text-xs font-extrabold text-slate-900">Bukti Ketidakhadiran & Titip Tugas Pengganti</p>
+        <div>
+          <label class="text-[11px] font-extrabold text-slate-900">Unggah Foto Bukti / Surat Tugas / Dokter</label>
+          <input type="file" id="abg-bukti-file" accept="image/*" onchange="handleBuktiImageSelect(event, 'abg')"
+            class="w-full mt-1 text-xs text-slate-800 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border file:border-slate-900 file:text-[11px] file:font-extrabold file:bg-white file:text-slate-900" />
+          <div id="abg-bukti-preview-wrap" class="hidden mt-2 relative inline-block">
+            <img id="abg-bukti-preview" src="" alt="Preview Bukti Guru" class="h-24 rounded-xl border border-slate-900 object-cover" />
+            <button type="button" onclick="clearBuktiImage('abg')" class="mt-1 text-[10px] font-extrabold text-rose-700 underline block">Hapus Foto</button>
+          </div>
+        </div>
         <div>
           <label class="text-[11px] font-extrabold text-slate-900">Kelas yang Ditinggalkan</label>
           <select id="abg-titip-kelas" class="nb-input w-full mt-1 px-3.5 py-2 rounded-xl text-xs font-bold"></select>
@@ -1068,7 +1085,7 @@
         </div>
       </div>
 
-      <button type="submit" class="nb-btn-press w-full py-3 rounded-xl btn-brand-solid text-xs font-extrabold">Simpan Absensi Guru</button>
+      <button type="submit" id="btn-submit-abg" class="nb-btn-press w-full py-3 rounded-xl btn-brand-solid text-xs font-extrabold">Simpan Absensi Guru</button>
     </form>
   </div>
 
@@ -1116,6 +1133,10 @@
         <h4 class="text-sm font-extrabold text-slate-900">Input Absensi Siswa</h4>
         <button type="button" onclick="closeModal('modal-absensi')" class="p-1.5 rounded-xl bg-slate-100 border border-slate-900 text-slate-900"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
+      <div class="info-box-emerald p-3 rounded-xl flex items-center justify-between gap-2">
+        <p id="abs-auto-detect-info" class="text-[11px] font-bold text-slate-800">Deteksi otomatis jam masuk sekolah & lokasi aktif.</p>
+        <span class="px-2 py-0.5 rounded-full bg-white border border-slate-900 text-[10px] font-extrabold shrink-0">AUTO</span>
+      </div>
       <div>
         <label class="text-xs font-extrabold text-slate-900">Pilih Siswa</label>
         <select id="abs-siswa" required class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-bold"></select>
@@ -1123,6 +1144,7 @@
       <div>
         <label class="text-xs font-extrabold text-slate-900">Status Kehadiran</label>
         <select id="abs-status" required class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-bold">
+          <option value="AUTO">Otomatis (Sesuai Jam Masuk Sekolah)</option>
           <option value="Hadir">Hadir</option>
           <option value="Terlambat">Terlambat</option>
           <option value="Izin">Izin</option>
@@ -1156,7 +1178,7 @@
 
   <!-- Modal Pengajuan Izin -->
   <div id="modal-izin" class="hidden fixed inset-0 z-40 bg-slate-900/45 flex items-center justify-center p-4">
-    <form onsubmit="submitPengajuanIzin(event)" class="w-full max-w-md nb-modal p-6 space-y-4">
+    <form onsubmit="submitPengajuanIzin(event)" class="w-full max-w-md nb-modal p-6 space-y-4 max-h-[88dvh] overflow-y-auto no-scrollbar">
       <div class="flex items-center justify-between">
         <h4 class="text-sm font-extrabold text-slate-900">Pengajuan Izin / Sakit</h4>
         <button type="button" onclick="closeModal('modal-izin')" class="p-1.5 rounded-xl bg-slate-100 border border-slate-900 text-slate-900"><i data-lucide="x" class="w-4 h-4"></i></button>
@@ -1173,7 +1195,7 @@
         <div>
           <label class="text-xs font-extrabold text-slate-900">Jenis</label>
           <select id="izin-jenis" class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-bold">
-            <option value="Izin">Izin</option>
+            <option value="Izin">Izin (Keperluan Keluarga / Lainnya)</option>
             <option value="Sakit">Sakit</option>
           </select>
         </div>
@@ -1182,15 +1204,42 @@
         <label class="text-xs font-extrabold text-slate-900">Alasan</label>
         <textarea id="izin-alasan" required rows="2" placeholder="Tuliskan keterangan izin..." class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold placeholder:text-slate-400"></textarea>
       </div>
-      <button type="submit" class="nb-btn-press w-full py-3 rounded-xl btn-brand-solid text-xs font-extrabold">Kirim Pengajuan</button>
+      <div>
+        <label class="text-xs font-extrabold text-slate-900">Foto Bukti (Surat Dokter / Foto Sakit / Keluarga)</label>
+        <input type="file" id="izin-bukti-file" accept="image/*" onchange="handleBuktiImageSelect(event, 'izin')"
+          class="w-full mt-1.5 text-xs text-slate-800 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border file:border-slate-900 file:text-xs file:font-extrabold file:bg-yellow-200 file:text-slate-900 hover:file:bg-yellow-300" />
+        <div id="izin-bukti-preview-wrap" class="hidden mt-2.5">
+          <img id="izin-bukti-preview" src="" alt="Preview Bukti Izin" class="h-28 rounded-xl border border-slate-900 object-cover" />
+          <button type="button" onclick="clearBuktiImage('izin')" class="mt-1 text-[11px] font-extrabold text-rose-700 underline">Hapus Foto Bukti</button>
+        </div>
+      </div>
+      <button type="submit" id="btn-submit-izin" class="nb-btn-press w-full py-3 rounded-xl btn-brand-solid text-xs font-extrabold">Kirim Pengajuan</button>
     </form>
   </div>
 
-  <!-- Modal Catat Pelanggaran -->
+  <!-- Modal Lihat Foto Bukti (Izin Siswa / Absensi Guru) -->
+  <div id="modal-lihat-bukti" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-md nb-modal p-5 space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <h4 id="lihat-bukti-title" class="text-sm font-extrabold text-slate-900 truncate">Lampiran Foto Bukti</h4>
+        <button type="button" onclick="closeModal('modal-lihat-bukti')" class="p-1.5 rounded-xl bg-slate-100 border border-slate-900 text-slate-900 shrink-0"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="rounded-2xl border border-slate-900 overflow-hidden bg-slate-100 flex items-center justify-center max-h-[60dvh]">
+        <img id="lihat-bukti-img" src="" alt="Foto Bukti" class="max-h-[60dvh] w-auto object-contain" />
+      </div>
+      <p id="lihat-bukti-caption" class="text-xs font-semibold text-slate-700 break-words"></p>
+      <div class="flex justify-end gap-2">
+        <a id="lihat-bukti-drive-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden btn-secondary-surface px-3.5 py-2 rounded-xl text-xs font-extrabold">Buka di Google Drive</a>
+        <button type="button" onclick="closeModal('modal-lihat-bukti')" class="nb-btn-press btn-brand-solid px-4 py-2 rounded-xl text-xs font-extrabold">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Pelanggaran -->
   <div id="modal-pelanggaran" class="hidden fixed inset-0 z-40 bg-slate-900/45 flex items-center justify-center p-4">
     <form onsubmit="submitPelanggaran(event)" class="w-full max-w-md nb-modal p-6 space-y-4">
       <div class="flex items-center justify-between">
-        <h4 class="text-sm font-extrabold text-slate-900">Catat Pelanggaran</h4>
+        <h4 class="text-sm font-extrabold text-slate-900">Catat Pelanggaran Tata Tertib</h4>
         <button type="button" onclick="closeModal('modal-pelanggaran')" class="p-1.5 rounded-xl bg-slate-100 border border-slate-900 text-slate-900"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <div>
@@ -1198,61 +1247,33 @@
         <select id="plg-siswa" required class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-bold"></select>
       </div>
       <div>
-        <label class="text-xs font-extrabold text-slate-900">Jenis Pelanggaran (Master Poin)</label>
+        <label class="text-xs font-extrabold text-slate-900">Pilih Aturan Master Poin (Opsional)</label>
         <select id="plg-master-select" onchange="applyMasterPoinToForm(this.value)" class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-bold"></select>
       </div>
       <div class="grid grid-cols-2 gap-3">
         <div>
           <label class="text-xs font-extrabold text-slate-900">Kategori</label>
-          <input type="text" id="plg-kategori" required value="Kedisiplinan" class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-bold" />
+          <select id="plg-kategori" class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-bold">
+            <option value="Kedisiplinan">Kedisiplinan</option>
+            <option value="Kerapian">Kerapian</option>
+            <option value="Ketertiban">Ketertiban</option>
+            <option value="Sikap">Sikap</option>
+          </select>
         </div>
         <div>
           <label class="text-xs font-extrabold text-slate-900">Bobot Poin</label>
-          <input type="number" id="plg-poin" required min="1" value="5" class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-bold" />
+          <input type="number" id="plg-poin" value="5" min="1" required class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-bold" />
         </div>
       </div>
       <div>
-        <label class="text-xs font-extrabold text-slate-900">Deskripsi</label>
-        <input type="text" id="plg-deskripsi" required placeholder="Detail pelanggaran..." class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold placeholder:text-slate-400" />
+        <label class="text-xs font-extrabold text-slate-900">Deskripsi Pelanggaran</label>
+        <input type="text" id="plg-deskripsi" required placeholder="Contoh: Terlambat mengikuti apel pagi..." class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold" />
       </div>
       <div>
         <label class="text-xs font-extrabold text-slate-900">Tindak Lanjut</label>
-        <input type="text" id="plg-tindak" value="Teguran Lisan" class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold" />
+        <input type="text" id="plg-tindak" value="Teguran Lisan & Pembinaan" class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold" />
       </div>
-      <button type="submit" class="nb-btn-press w-full py-3 rounded-xl card-coral text-xs font-extrabold">Simpan Pelanggaran</button>
-    </form>
-  </div>
-
-  <!-- Modal Tambah Master Poin -->
-  <div id="modal-master-poin" class="hidden fixed inset-0 z-40 bg-slate-900/45 flex items-center justify-center p-4">
-    <form onsubmit="submitMasterPoin(event)" class="w-full max-w-md nb-modal p-6 space-y-4">
-      <div class="flex items-center justify-between">
-        <h4 class="text-sm font-extrabold text-slate-900">Tambah Aturan Poin</h4>
-        <button type="button" onclick="closeModal('modal-master-poin')" class="p-1.5 rounded-xl bg-slate-100 border border-slate-900 text-slate-900"><i data-lucide="x" class="w-4 h-4"></i></button>
-      </div>
-      <div>
-        <label class="text-xs font-extrabold text-slate-900">Kategori</label>
-        <select id="mp-kategori" class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-bold">
-          <option value="Kedisiplinan">Kedisiplinan</option>
-          <option value="Kerapian">Kerapian</option>
-          <option value="Sikap">Sikap</option>
-        </select>
-      </div>
-      <div>
-        <label class="text-xs font-extrabold text-slate-900">Jenis Pelanggaran</label>
-        <input type="text" id="mp-jenis" required class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold" />
-      </div>
-      <div class="grid grid-cols-2 gap-3">
-        <div>
-          <label class="text-xs font-extrabold text-slate-900">Bobot Poin</label>
-          <input type="number" id="mp-poin" required min="1" value="5" class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-bold" />
-        </div>
-        <div>
-          <label class="text-xs font-extrabold text-slate-900">Sanksi Default</label>
-          <input type="text" id="mp-sanksi" required value="Pembinaan" class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold" />
-        </div>
-      </div>
-      <button type="submit" class="nb-btn-press w-full py-3 rounded-xl btn-brand-solid text-xs font-extrabold">Simpan Aturan</button>
+      <button type="submit" class="nb-btn-press card-coral w-full py-3 rounded-xl text-xs font-extrabold">Simpan Pelanggaran</button>
     </form>
   </div>
 
@@ -1269,26 +1290,60 @@
       </div>
       <div>
         <label class="text-xs font-extrabold text-slate-900">Bentuk Pembinaan</label>
-        <input type="text" id="bk-bentuk" required placeholder="Konseling Individu / Panggilan Orang Tua" class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold placeholder:text-slate-400" />
+        <select id="bk-bentuk" class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-bold">
+          <option value="Konseling Individu">Konseling Individu</option>
+          <option value="Panggilan Orang Tua">Panggilan Orang Tua</option>
+          <option value="Perjanjian Tertulis">Perjanjian Tertulis</option>
+          <option value="Home Visit">Home Visit</option>
+        </select>
       </div>
       <div>
-        <label class="text-xs font-extrabold text-slate-900">Catatan Konseling</label>
-        <textarea id="bk-catatan" required rows="3" class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold"></textarea>
+        <label class="text-xs font-extrabold text-slate-900">Catatan Hasil Konseling</label>
+        <textarea id="bk-catatan" required rows="3" placeholder="Tuliskan ringkasan pembinaan..." class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold"></textarea>
       </div>
-      <button type="submit" class="nb-btn-press w-full py-3 rounded-xl btn-brand-solid text-xs font-extrabold">Simpan Pembinaan</button>
+      <button type="submit" class="nb-btn-press btn-brand-solid w-full py-3 rounded-xl text-xs font-extrabold">Simpan Pembinaan</button>
     </form>
   </div>
 
-  <!-- Modal Tugas Baru -->
+  <!-- Modal Master Poin -->
+  <div id="modal-master-poin" class="hidden fixed inset-0 z-40 bg-slate-900/45 flex items-center justify-center p-4">
+    <form onsubmit="submitMasterPoin(event)" class="w-full max-w-md nb-modal p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h4 class="text-sm font-extrabold text-slate-900">Tambah Aturan Master Poin</h4>
+        <button type="button" onclick="closeModal('modal-master-poin')" class="p-1.5 rounded-xl bg-slate-100 border border-slate-900 text-slate-900"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="text-xs font-extrabold text-slate-900">Kode Aturan</label>
+          <input type="text" id="mp-kode" required placeholder="TT-01" class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-bold" />
+        </div>
+        <div>
+          <label class="text-xs font-extrabold text-slate-900">Bobot Poin</label>
+          <input type="number" id="mp-poin" required value="5" min="1" class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-bold" />
+        </div>
+      </div>
+      <div>
+        <label class="text-xs font-extrabold text-slate-900">Kategori</label>
+        <input type="text" id="mp-kategori" required value="Kedisiplinan" class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold" />
+      </div>
+      <div>
+        <label class="text-xs font-extrabold text-slate-900">Jenis Pelanggaran</label>
+        <input type="text" id="mp-jenis" required placeholder="Contoh: Tidak memakai atribut lengkap" class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold" />
+      </div>
+      <div>
+        <label class="text-xs font-extrabold text-slate-900">Sanksi Default</label>
+        <input type="text" id="mp-sanksi" required value="Teguran & Pembinaan" class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold" />
+      </div>
+      <button type="submit" class="nb-btn-press btn-brand-solid w-full py-3 rounded-xl text-xs font-extrabold">Simpan Aturan</button>
+    </form>
+  </div>
+
+  <!-- Modal Tugas Baru & Detail Tugas -->
   <div id="modal-tugas" class="hidden fixed inset-0 z-40 bg-slate-900/45 flex items-center justify-center p-4">
     <form onsubmit="submitTugas(event)" class="w-full max-w-md nb-modal p-6 space-y-4">
       <div class="flex items-center justify-between">
         <h4 class="text-sm font-extrabold text-slate-900">Buat Tugas Baru</h4>
         <button type="button" onclick="closeModal('modal-tugas')" class="p-1.5 rounded-xl bg-slate-100 border border-slate-900 text-slate-900"><i data-lucide="x" class="w-4 h-4"></i></button>
-      </div>
-      <div>
-        <label class="text-xs font-extrabold text-slate-900">Judul Tugas</label>
-        <input type="text" id="tgs-judul" required class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold" />
       </div>
       <div class="grid grid-cols-2 gap-3">
         <div>
@@ -1301,34 +1356,37 @@
         </div>
       </div>
       <div>
-        <label class="text-xs font-extrabold text-slate-900">Deskripsi</label>
-        <textarea id="tgs-deskripsi" rows="2" class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold"></textarea>
+        <label class="text-xs font-extrabold text-slate-900">Judul Tugas</label>
+        <input type="text" id="tgs-judul" required placeholder="Contoh: Rangkuman Bab 2" class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold" />
       </div>
-      <button type="submit" class="nb-btn-press w-full py-3 rounded-xl card-emerald text-xs font-extrabold">Terbitkan Tugas</button>
+      <div>
+        <label class="text-xs font-extrabold text-slate-900">Deskripsi & Instruksi</label>
+        <textarea id="tgs-deskripsi" rows="3" placeholder="Tuliskan instruksi pengerjaan..." class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold"></textarea>
+      </div>
+      <button type="submit" class="nb-btn-press card-emerald w-full py-3 rounded-xl text-xs font-extrabold">Terbitkan Tugas</button>
     </form>
   </div>
 
-  <!-- Modal Detail Tugas -->
   <div id="modal-detail-tugas" class="hidden fixed inset-0 z-40 bg-slate-900/45 flex items-center justify-center p-4">
-    <div class="w-full max-w-md nb-modal p-6 space-y-4 max-h-[86dvh] flex flex-col">
+    <div class="w-full max-w-md nb-modal p-6 space-y-4 max-h-[86dvh] overflow-y-auto no-scrollbar">
       <div class="flex items-center justify-between gap-2">
-        <h4 class="text-sm font-extrabold text-slate-900 truncate" id="det-tgs-judul">Detail Tugas</h4>
+        <h4 id="det-tgs-judul" class="text-sm font-extrabold text-slate-900 truncate">Detail Tugas</h4>
         <button type="button" onclick="closeModal('modal-detail-tugas')" class="p-1.5 rounded-xl bg-slate-100 border border-slate-900 text-slate-900 shrink-0"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
-      <div id="det-tgs-body" class="overflow-y-auto space-y-3.5 no-scrollbar"></div>
+      <div id="det-tgs-body" class="space-y-4"></div>
     </div>
   </div>
 
-  <!-- Modal Agenda Baru -->
+  <!-- Modal Agenda & Pengumuman -->
   <div id="modal-agenda" class="hidden fixed inset-0 z-40 bg-slate-900/45 flex items-center justify-center p-4">
     <form onsubmit="submitAgenda(event)" class="w-full max-w-md nb-modal p-6 space-y-4">
       <div class="flex items-center justify-between">
-        <h4 class="text-sm font-extrabold text-slate-900">Agenda Kegiatan Baru</h4>
+        <h4 class="text-sm font-extrabold text-slate-900">Tambah Agenda Kegiatan</h4>
         <button type="button" onclick="closeModal('modal-agenda')" class="p-1.5 rounded-xl bg-slate-100 border border-slate-900 text-slate-900"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <div>
         <label class="text-xs font-extrabold text-slate-900">Judul Kegiatan</label>
-        <input type="text" id="agd-judul" required class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold" />
+        <input type="text" id="agd-judul" required placeholder="Contoh: Rapat Dewan Guru" class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold" />
       </div>
       <div class="grid grid-cols-2 gap-3">
         <div>
@@ -1336,81 +1394,79 @@
           <input type="date" id="agd-tanggal" required class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-bold" />
         </div>
         <div>
-          <label class="text-xs font-extrabold text-slate-900">Waktu</label>
-          <input type="time" id="agd-waktu" required value="07:30" class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-bold" />
+          <label class="text-xs font-extrabold text-slate-900">Waktu (WIB)</label>
+          <input type="time" id="agd-waktu" value="08:00" required class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-bold" />
         </div>
       </div>
       <div class="grid grid-cols-2 gap-3">
         <div>
           <label class="text-xs font-extrabold text-slate-900">Lokasi</label>
-          <input type="text" id="agd-lokasi" required value="Aula Utama" class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold" />
+          <input type="text" id="agd-lokasi" required value="Aula Sekolah" class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold" />
         </div>
         <div>
           <label class="text-xs font-extrabold text-slate-900">Peserta</label>
-          <input type="text" id="agd-peserta" required value="Seluruh Siswa" class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold" />
+          <input type="text" id="agd-peserta" required value="Seluruh Guru & Siswa" class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold" />
         </div>
       </div>
-      <label class="flex items-center gap-2 text-xs font-extrabold text-slate-900">
+      <label class="flex items-center gap-2 text-xs font-bold text-slate-800">
         <input type="checkbox" id="agd-auto-tugas" class="rounded" />
-        <span>Otomatis buat tugas persiapan</span>
+        <span>Buat tugas persiapan otomatis untuk agenda ini</span>
       </label>
-      <button type="submit" class="nb-btn-press w-full py-3 rounded-xl btn-brand-solid text-xs font-extrabold">Simpan Agenda</button>
+      <button type="submit" class="nb-btn-press btn-brand-solid w-full py-3 rounded-xl text-xs font-extrabold">Simpan Agenda</button>
     </form>
   </div>
 
-  <!-- Modal Pengumuman Baru -->
   <div id="modal-pengumuman" class="hidden fixed inset-0 z-40 bg-slate-900/45 flex items-center justify-center p-4">
     <form onsubmit="submitPengumuman(event)" class="w-full max-w-md nb-modal p-6 space-y-4">
       <div class="flex items-center justify-between">
         <h4 class="text-sm font-extrabold text-slate-900">Terbitkan Pengumuman</h4>
         <button type="button" onclick="closeModal('modal-pengumuman')" class="p-1.5 rounded-xl bg-slate-100 border border-slate-900 text-slate-900"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
-      <div>
-        <label class="text-xs font-extrabold text-slate-900">Judul</label>
-        <input type="text" id="pgm-judul" required class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold" />
-      </div>
       <div class="grid grid-cols-2 gap-3">
         <div>
           <label class="text-xs font-extrabold text-slate-900">Prioritas</label>
           <select id="pgm-prioritas" class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-bold">
-            <option value="Penting">Penting</option>
             <option value="Info">Info</option>
+            <option value="Penting">Penting</option>
           </select>
         </div>
         <div>
-          <label class="text-xs font-extrabold text-slate-900">Peruntukan / Sasaran</label>
+          <label class="text-xs font-extrabold text-slate-900">Sasaran</label>
           <select id="pgm-peserta" class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-bold">
-            <option value="Seluruh Warga Sekolah">Seluruh Warga Sekolah (Siswa & Guru)</option>
-            <option value="Khusus Guru & PTK">Khusus Guru & PTK</option>
-            <option value="Khusus Siswa">Khusus Siswa</option>
-            <option value="Piket & BK / Wali Kelas">Piket & BK / Wali Kelas</option>
+            <option value="Semua Warga Sekolah">Semua Warga Sekolah</option>
+            <option value="Guru & PTK">Guru & PTK</option>
+            <option value="Seluruh Siswa">Seluruh Siswa</option>
           </select>
         </div>
       </div>
       <div>
-        <label class="text-xs font-extrabold text-slate-900">Isi Pengumuman</label>
-        <textarea id="pgm-isi" required rows="3" placeholder="Tuliskan isi pengumuman secara lengkap..." class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold placeholder:text-slate-400"></textarea>
+        <label class="text-xs font-extrabold text-slate-900">Judul Pengumuman</label>
+        <input type="text" id="pgm-judul" required placeholder="Contoh: Jadwal Penilaian Akhir Semester" class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold" />
       </div>
-      <button type="submit" class="nb-btn-press w-full py-3 rounded-xl btn-brand-solid text-xs font-extrabold">Publikasikan Pengumuman</button>
+      <div>
+        <label class="text-xs font-extrabold text-slate-900">Isi Pengumuman</label>
+        <textarea id="pgm-isi" required rows="3" placeholder="Tuliskan informasi lengkap..." class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold"></textarea>
+      </div>
+      <button type="submit" class="nb-btn-press btn-brand-solid w-full py-3 rounded-xl text-xs font-extrabold">Publikasikan</button>
     </form>
   </div>
 
-  <!-- Modal Form Siswa -->
+  <!-- Modal Data Master: Siswa, Guru, Kelas -->
   <div id="modal-siswa" class="hidden fixed inset-0 z-40 bg-slate-900/45 flex items-center justify-center p-4">
     <form onsubmit="submitDataSiswa(event)" class="w-full max-w-md nb-modal p-6 space-y-4">
       <div class="flex items-center justify-between">
-        <h4 id="modal-siswa-title" class="text-sm font-extrabold text-slate-900">Kelola Data Siswa</h4>
+        <h4 id="modal-siswa-title" class="text-sm font-extrabold text-slate-900">Tambah Data Siswa</h4>
         <button type="button" onclick="closeModal('modal-siswa')" class="p-1.5 rounded-xl bg-slate-100 border border-slate-900 text-slate-900"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <input type="hidden" id="msw-old-nis" />
       <div class="grid grid-cols-2 gap-3">
         <div>
           <label class="text-xs font-extrabold text-slate-900">NIS</label>
-          <input type="text" id="msw-nis" required placeholder="20261006" class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-bold" />
+          <input type="text" id="msw-nis" required class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-bold" />
         </div>
         <div>
           <label class="text-xs font-extrabold text-slate-900">Kelas</label>
-          <select id="msw-kelas" required class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-bold"></select>
+          <select id="msw-kelas" class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-bold"></select>
         </div>
       </div>
       <div>
@@ -1419,20 +1475,18 @@
       </div>
       <div>
         <label class="text-xs font-extrabold text-slate-900">Wali Kelas</label>
-        <input type="text" id="msw-wali" required placeholder="Nama Wali Kelas" class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold" />
+        <input type="text" id="msw-wali" required class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold" />
       </div>
-      <button type="submit" class="nb-btn-press w-full py-3 rounded-xl btn-brand-solid text-xs font-extrabold">Simpan Data Siswa</button>
+      <button type="submit" class="nb-btn-press btn-brand-solid w-full py-3 rounded-xl text-xs font-extrabold">Simpan Siswa</button>
     </form>
   </div>
 
-  <!-- Modal Form Guru / PTK -->
   <div id="modal-guru" class="hidden fixed inset-0 z-40 bg-slate-900/45 flex items-center justify-center p-4">
     <form onsubmit="submitDataGuru(event)" class="w-full max-w-md nb-modal p-6 space-y-4">
       <div class="flex items-center justify-between">
-        <h4 id="modal-guru-title" class="text-sm font-extrabold text-slate-900">Tambah Guru / PTK</h4>
+        <h4 class="text-sm font-extrabold text-slate-900">Tambah Data Guru & PTK</h4>
         <button type="button" onclick="closeModal('modal-guru')" class="p-1.5 rounded-xl bg-slate-100 border border-slate-900 text-slate-900"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
-      <input type="hidden" id="mgr-id" />
       <div class="grid grid-cols-2 gap-3">
         <div>
           <label class="text-xs font-extrabold text-slate-900">NIP / NUPTK</label>
@@ -1447,49 +1501,47 @@
         </div>
       </div>
       <div>
-        <label class="text-xs font-extrabold text-slate-900">Nama Lengkap</label>
+        <label class="text-xs font-extrabold text-slate-900">Nama Lengkap & Gelar</label>
         <input type="text" id="mgr-nama" required class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold" />
       </div>
       <div class="grid grid-cols-2 gap-3">
         <div>
           <label class="text-xs font-extrabold text-slate-900">Jabatan / Mapel</label>
-          <input type="text" id="mgr-jabatan" required class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold" />
+          <input type="text" id="mgr-jabatan" required placeholder="Guru Matematika" class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold" />
         </div>
         <div>
-          <label class="text-xs font-extrabold text-slate-900">No. HP</label>
-          <input type="text" id="mgr-hp" class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold" />
+          <label class="text-xs font-extrabold text-slate-900">No. HP / WA</label>
+          <input type="text" id="mgr-hp" placeholder="0812..." class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold" />
         </div>
       </div>
-      <button type="submit" class="nb-btn-press w-full py-3 rounded-xl btn-brand-solid text-xs font-extrabold">Simpan PTK</button>
+      <button type="submit" class="nb-btn-press btn-brand-solid w-full py-3 rounded-xl text-xs font-extrabold">Simpan PTK</button>
     </form>
   </div>
 
-  <!-- Modal Form Kelas -->
   <div id="modal-kelas" class="hidden fixed inset-0 z-40 bg-slate-900/45 flex items-center justify-center p-4">
     <form onsubmit="submitDataKelas(event)" class="w-full max-w-md nb-modal p-6 space-y-4">
       <div class="flex items-center justify-between">
-        <h4 id="modal-kelas-title" class="text-sm font-extrabold text-slate-900">Tambah Rombel / Kelas</h4>
+        <h4 class="text-sm font-extrabold text-slate-900">Tambah Rombongan Belajar</h4>
         <button type="button" onclick="closeModal('modal-kelas')" class="p-1.5 rounded-xl bg-slate-100 border border-slate-900 text-slate-900"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
-      <input type="hidden" id="mkls-id" />
       <div class="grid grid-cols-2 gap-3">
         <div>
           <label class="text-xs font-extrabold text-slate-900">Nama Kelas</label>
-          <input type="text" id="mkls-nama" required placeholder="XII IPA 1" class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-bold placeholder:text-slate-400" />
+          <input type="text" id="mkls-nama" required placeholder="X IPA 1" class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-bold" />
         </div>
         <div>
           <label class="text-xs font-extrabold text-slate-900">Tingkat</label>
           <select id="mkls-tingkat" class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-bold">
-            <option value="X">X</option>
-            <option value="XI">XI</option>
-            <option value="XII">XII</option>
+            <option value="X">Kelas X</option>
+            <option value="XI">Kelas XI</option>
+            <option value="XII">Kelas XII</option>
           </select>
         </div>
       </div>
       <div class="grid grid-cols-2 gap-3">
         <div>
-          <label class="text-xs font-extrabold text-slate-900">Program</label>
-          <input type="text" id="mkls-program" value="MIPA / Reguler" class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold" />
+          <label class="text-xs font-extrabold text-slate-900">Program / Jurusan</label>
+          <input type="text" id="mkls-program" required value="Reguler" class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold" />
         </div>
         <div>
           <label class="text-xs font-extrabold text-slate-900">Kapasitas</label>
@@ -1497,10 +1549,10 @@
         </div>
       </div>
       <div>
-        <label class="text-xs font-extrabold text-slate-900">Wali Kelas</label>
+        <label class="text-xs font-extrabold text-slate-900">Nama Wali Kelas</label>
         <input type="text" id="mkls-wali" required class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold" />
       </div>
-      <button type="submit" class="nb-btn-press w-full py-3 rounded-xl btn-brand-solid text-xs font-extrabold">Simpan Kelas</button>
+      <button type="submit" class="nb-btn-press btn-brand-solid w-full py-3 rounded-xl text-xs font-extrabold">Simpan Kelas</button>
     </form>
   </div>
 
@@ -1508,9 +1560,10 @@
   <div id="modal-user-form" class="hidden fixed inset-0 z-40 bg-slate-900/45 flex items-center justify-center p-4">
     <form onsubmit="submitDataPengguna(event)" class="w-full max-w-md nb-modal p-6 space-y-4">
       <div class="flex items-center justify-between">
-        <h4 class="text-sm font-extrabold text-slate-900">Kelola Akun Pengguna</h4>
+        <h4 id="modal-user-title" class="text-sm font-extrabold text-slate-900">Kelola Akun Pengguna</h4>
         <button type="button" onclick="closeModal('modal-user-form')" class="p-1.5 rounded-xl bg-slate-100 border border-slate-900 text-slate-900"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
+      <input type="hidden" id="musr-id" />
       <div class="grid grid-cols-2 gap-3">
         <div>
           <label class="text-xs font-extrabold text-slate-900">Username</label>
@@ -1553,7 +1606,22 @@
     </form>
   </div>
 
-  <!-- Modal Ubah PIN -->
+  <!-- Modal Foto Profil & Ganti PIN & Toast Banner -->
+  <div id="modal-foto-profil" class="hidden fixed inset-0 z-40 bg-slate-900/45 flex items-center justify-center p-4">
+    <div class="w-full max-w-sm nb-modal p-6 space-y-4 text-center">
+      <div class="flex items-center justify-between">
+        <h4 class="text-sm font-extrabold text-slate-900">Foto Profil Pengguna</h4>
+        <button type="button" onclick="closeModal('modal-foto-profil')" class="p-1.5 rounded-xl bg-slate-100 border border-slate-900 text-slate-900"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="w-20 h-20 mx-auto rounded-2xl bg-[#FACC15] border-[1.5px] border-slate-900 overflow-hidden flex items-center justify-center">
+        <img id="modal-avatar-preview" src="" alt="Preview" class="hidden w-full h-full object-cover" />
+        <span id="modal-avatar-initials" class="text-2xl font-extrabold text-slate-900">A</span>
+      </div>
+      <input type="file" accept="image/*" onchange="handleAvatarFileChange(event)" class="w-full text-xs text-slate-800 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border file:border-slate-900 file:text-xs file:font-extrabold file:bg-yellow-200 file:text-slate-900" />
+      <button type="button" onclick="resetUserAvatar()" class="btn-secondary-surface w-full py-2 rounded-xl text-xs font-extrabold">Gunakan Inisial Default</button>
+    </div>
+  </div>
+
   <div id="modal-ganti-pin" class="hidden fixed inset-0 z-40 bg-slate-900/45 flex items-center justify-center p-4">
     <form onsubmit="submitGantiPin(event)" class="w-full max-w-sm nb-modal p-6 space-y-4">
       <div class="flex items-center justify-between">
@@ -1561,46 +1629,16 @@
         <button type="button" onclick="closeModal('modal-ganti-pin')" class="p-1.5 rounded-xl bg-slate-100 border border-slate-900 text-slate-900"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <div>
-        <label class="text-xs font-extrabold text-slate-900">PIN Lama</label>
-        <input type="password" id="pin-lama" required class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-bold" />
+        <label class="text-xs font-extrabold text-slate-900">PIN Baru (Minimal 4 digit)</label>
+        <input type="password" id="ganti-pin-baru" required minlength="4" class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-bold" />
       </div>
-      <div>
-        <label class="text-xs font-extrabold text-slate-900">PIN Baru (Min. 4 digit)</label>
-        <input type="password" id="pin-baru" required minlength="4" class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-bold" />
-      </div>
-      <button type="submit" class="nb-btn-press w-full py-3 rounded-xl btn-brand-solid text-xs font-extrabold">Perbarui PIN</button>
+      <button type="submit" class="nb-btn-press btn-brand-solid w-full py-3 rounded-xl text-xs font-extrabold">Simpan PIN Baru</button>
     </form>
   </div>
 
-  <!-- Modal Ubah Foto Profil -->
-  <div id="modal-foto-profil" class="hidden fixed inset-0 z-40 bg-slate-900/45 flex items-center justify-center p-4">
-    <div class="w-full max-w-sm nb-modal p-6 space-y-4">
-      <div class="flex items-center justify-between">
-        <h4 class="text-sm font-extrabold text-slate-900">Ubah Foto Profil</h4>
-        <button type="button" onclick="closeModal('modal-foto-profil')" class="p-1.5 rounded-xl bg-slate-100 border border-slate-900 text-slate-900"><i data-lucide="x" class="w-4 h-4"></i></button>
-      </div>
-      <div class="flex flex-col items-center gap-3 py-2">
-        <div class="w-20 h-20 rounded-2xl bg-[#FACC15] border-[1.5px] border-slate-900 shadow-[3px_3px_0px_#0F172A] overflow-hidden flex items-center justify-center">
-          <img id="modal-avatar-preview" src="" alt="Preview Foto" class="hidden w-full h-full object-cover" />
-          <span id="modal-avatar-initials" class="text-2xl font-extrabold text-slate-900">A</span>
-        </div>
-        <p class="text-[11px] font-semibold text-slate-600 text-center">Pilih foto dari perangkat (JPG/PNG). Foto otomatis dikompresi agar ringan dan tersimpan.</p>
-      </div>
-      <div>
-        <input type="file" id="avatar-file-input" accept="image/*" onchange="handleAvatarFileChange(event)"
-          class="w-full text-xs text-slate-800 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border file:border-slate-900 file:text-xs file:font-extrabold file:bg-yellow-200 file:text-slate-900 hover:file:bg-yellow-300" />
-      </div>
-      <div class="flex items-center gap-2 pt-1">
-        <button type="button" onclick="resetUserAvatar()" class="btn-secondary-surface flex-1 py-2.5 rounded-xl text-xs font-extrabold">Gunakan Inisial</button>
-        <button type="button" onclick="closeModal('modal-foto-profil')" class="nb-btn-press btn-brand-solid flex-1 py-2.5 rounded-xl text-xs font-extrabold">Selesai</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Toast Notification -->
-  <div id="toast-banner" class="hidden fixed bottom-24 lg:bottom-6 right-4 left-4 sm:left-auto sm:max-w-sm z-50 bg-slate-900 text-white border-[1.5px] border-slate-900 shadow-[3px_3px_0px_#FACC15] px-4 py-3 rounded-2xl text-xs font-extrabold flex items-center gap-2.5">
+  <div id="toast-banner" class="hidden fixed bottom-24 lg:bottom-6 right-4 left-4 sm:left-auto sm:max-w-sm z-50 bg-slate-900 text-white border-[1.5px] border-yellow-300 px-4 py-3 rounded-2xl shadow-[3px_3px_0px_#FACC15] flex items-center gap-2.5">
     <span class="w-2.5 h-2.5 rounded-full bg-[#FACC15] shrink-0"></span>
-    <span id="toast-message" class="break-words">Perubahan disimpan!</span>
+    <p id="toast-message" class="text-xs font-extrabold text-white break-words">Berhasil</p>
   </div>
 
   <script>
@@ -1654,7 +1692,8 @@
         TAHUN_AJARAN: "2026/2027",
         SEMESTER: "Ganjil",
         KEPALA_SEKOLAH: "H. Ahmad Fauzi, M.Pd.",
-        AMBANG_POIN: "25"
+        AMBANG_POIN: "25",
+        JAM_MASUK: "07:00"
       },
       siswa: [],
       guru: [],
@@ -1671,35 +1710,380 @@
       agenda: [],
       pengumuman: [],
       notifikasi: [],
+      auditLog: [],
       pengguna: [
-        { id: "USR-01", username: "admin", pin: "123456", nama: "Administrator Utama", roles: "ADMIN,PIKET_BK,GURU", refId: "ADM-01", kelasBinaan: "", status: "Aktif", lastLogin: "-" }
-      ],
-      auditLog: []
+        {
+          id: "USR-01",
+          username: "admin",
+          pin: "123456",
+          nama: "Administrator Utama",
+          roles: "ADMIN,PIKET_BK,GURU",
+          refId: "ADM-01",
+          kelasBinaan: "",
+          status: "Aktif",
+          lastLogin: "-"
+        }
+      ]
     };
 
     const appState = {
       session: null,
       data: JSON.parse(JSON.stringify(DEFAULT_MOCK_DATA)),
       activeTab: "home",
+      homePiketPeriod: "today",
       monitoringSubtab: "absensi",
       kalenderSubtab: "agenda",
       masterSubtab: "siswa",
-      sistemSubtab: "pengguna",
-      homePiketPeriod: "today"
+      sistemSubtab: "pengguna"
     };
 
-    let masterPage = 1;
-    let parsedImportRows = [];
-    let pendingConfirmCallback = null;
-
-    /* ==================== UTILITAS UMUM & PERSISTENCE ==================== */
     function esc(str) {
-      return String(str === undefined || str === null ? "" : str)
+      return String(str == null ? "" : str)
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
+    }
+
+    function syncRoleUI() {
+      const s = appState.session;
+      if (!s) return;
+      const roleLabel = ROLE_LABELS[s.activeRole] || s.activeRole;
+      const initials = (s.nama || "U").split(" ").map(w => w[0]).slice(0, 2).join("").toUpperCase();
+      const nameEl = document.getElementById("dropdown-user-name");
+      const roleEl = document.getElementById("dropdown-user-role");
+      if (nameEl) nameEl.textContent = s.nama;
+      if (roleEl) roleEl.textContent = roleLabel;
+      ["header-avatar-initials", "dropdown-avatar-initials", "modal-avatar-initials"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = initials;
+      });
+      applyUserAvatarDisplay();
+
+      const isAdmin = isAdminRole();
+      const isStudent = isStudentRole();
+      const deskAdmin = document.getElementById("desk-group-admin");
+      if (deskAdmin) deskAdmin.classList.toggle("hidden", !isAdmin);
+      const mobMaster = document.getElementById("mob-more-master");
+      const mobSistem = document.getElementById("mob-more-sistem");
+      if (mobMaster) mobMaster.classList.toggle("hidden", !isAdmin);
+      if (mobSistem) mobSistem.classList.toggle("hidden", !isAdmin);
+      const btnAddTugas = document.getElementById("btn-add-tugas");
+      if (btnAddTugas) btnAddTugas.classList.toggle("hidden", isStudent);
+    }
+
+    function openQuickAddModal() {
+      const grid = document.getElementById("quick-add-grid");
+      if (!grid) return;
+      const isStudent = isStudentRole();
+      grid.innerHTML = isStudent
+        ? `<button type="button" onclick="closeModal('modal-quick-add'); studentSelfAbsen()" class="info-box-emerald p-4 rounded-2xl text-left space-y-1">
+             <p class="text-xs font-extrabold text-slate-900">Absen Hadir</p>
+             <p class="text-[10px] text-slate-600">Deteksi otomatis waktu</p>
+           </button>
+           <button type="button" onclick="closeModal('modal-quick-add'); clearBuktiImage('izin'); openModal('modal-izin')" class="info-box-amber p-4 rounded-2xl text-left space-y-1">
+             <p class="text-xs font-extrabold text-slate-900">Ajukan Izin</p>
+             <p class="text-[10px] text-slate-600">Lampirkan foto bukti</p>
+           </button>`
+        : `<button type="button" onclick="closeModal('modal-quick-add'); openAbsenMassalModal()" class="info-box-emerald p-4 rounded-2xl text-left space-y-1">
+             <p class="text-xs font-extrabold text-slate-900">Absen Massal</p>
+             <p class="text-[10px] text-slate-600">Rekap per kelas</p>
+           </button>
+           <button type="button" onclick="closeModal('modal-quick-add'); clearBuktiImage('abg'); openModal('modal-absensi-guru')" class="info-box-brand p-4 rounded-2xl text-left space-y-1">
+             <p class="text-xs font-extrabold text-slate-900">Absensi Guru</p>
+             <p class="text-[10px] text-slate-600">Hadir / titip tugas</p>
+           </button>
+           <button type="button" onclick="closeModal('modal-quick-add'); openModal('modal-pelanggaran')" class="info-box-rose p-4 rounded-2xl text-left space-y-1">
+             <p class="text-xs font-extrabold text-slate-900">Pelanggaran</p>
+             <p class="text-[10px] text-slate-600">Catat poin disiplin</p>
+           </button>
+           <button type="button" onclick="closeModal('modal-quick-add'); openModal('modal-tugas')" class="info-box-amber p-4 rounded-2xl text-left space-y-1">
+             <p class="text-xs font-extrabold text-slate-900">Tugas Baru</p>
+             <p class="text-[10px] text-slate-600">Penugasan kelas</p>
+           </button>`;
+      openModal("modal-quick-add");
+    }
+
+    function openAbsenMassalModal() {
+      populateSelectOptions();
+      renderMassalStudentList();
+      openModal("modal-absen-massal");
+    }
+
+    function renderMassalStudentList() {
+      const kls = document.getElementById("massal-kelas-select")?.value || "";
+      const listEl = document.getElementById("massal-student-list");
+      if (!listEl) return;
+      const students = (appState.data.siswa || []).filter(s => !kls || s.kelas === kls);
+      listEl.innerHTML = students.length ? students.map(s => `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-900 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-xs font-extrabold text-slate-900 truncate">${esc(s.nama)}</p>
+            <p class="text-[10px] text-slate-500">NIS ${esc(s.nis)}</p>
+          </div>
+          <select data-massal-nis="${esc(s.nis)}" class="nb-input px-2.5 py-1.5 rounded-lg text-xs font-bold">
+            <option value="Hadir">Hadir</option>
+            <option value="Terlambat">Terlambat</option>
+            <option value="Izin">Izin</option>
+            <option value="Sakit">Sakit</option>
+            <option value="Alpha">Alpha</option>
+          </select>
+        </div>
+      `).join("") : `<p class="text-xs text-slate-500 text-center py-4">Belum ada data siswa di kelas ini.</p>`;
+    }
+
+    function setAllMassalHadir() {
+      document.querySelectorAll("[data-massal-nis]").forEach(sel => sel.value = "Hadir");
+    }
+
+    function submitAbsensiMassal() {
+      const selects = document.querySelectorAll("[data-massal-nis]");
+      if (!selects.length) return;
+      const det = detectAttendanceAutomatically("Hadir");
+      selects.forEach(sel => {
+        const nis = sel.getAttribute("data-massal-nis");
+        const st = sel.value;
+        const siswa = (appState.data.siswa || []).find(s => s.nis === nis);
+        if (siswa) {
+          appState.data.absensi.unshift({
+            id: genId("ABS"),
+            tanggal: det.tanggal,
+            waktu: det.waktu,
+            nis: siswa.nis,
+            nama: siswa.nama,
+            kelas: siswa.kelas,
+            status: st,
+            keterangan: `Absensi massal kelas • ${det.waktu} WIB`
+          });
+        }
+      });
+      saveCachedData();
+      closeModal("modal-absen-massal");
+      renderAll();
+      showToast("Absensi massal kelas berhasil disimpan!");
+    }
+
+    function approveIzin(idIzin, statusBaru) {
+      const iz = (appState.data.izin || []).find(x => x.id === idIzin);
+      if (!iz) return;
+      iz.status = statusBaru;
+      iz.validator = appState.session ? appState.session.nama : "Piket";
+      if (statusBaru === "Disetujui") {
+        appState.data.absensi.unshift({
+          id: genId("ABS"),
+          tanggal: iz.tanggal,
+          waktu: "07:00",
+          nis: iz.nis,
+          nama: iz.nama,
+          kelas: iz.kelas,
+          status: iz.jenis,
+          keterangan: `Izin disetujui: ${iz.alasan}`
+        });
+      }
+      saveCachedData();
+      renderAll();
+      showToast(`Pengajuan izin ${statusBaru.toLowerCase()}.`);
+    }
+
+    function submitPelanggaran(e) {
+      e.preventDefault();
+      const nis = document.getElementById("plg-siswa").value;
+      const siswa = (appState.data.siswa || []).find(s => s.nis === nis);
+      if (!siswa) return;
+      const poin = Number(document.getElementById("plg-poin").value) || 0;
+      siswa.poin = (Number(siswa.poin) || 0) + poin;
+      appState.data.pelanggaran.unshift({
+        id: genId("PLG"),
+        tanggal: TODAY_STR,
+        nis: siswa.nis,
+        nama: siswa.nama,
+        kelas: siswa.kelas,
+        kategori: document.getElementById("plg-kategori").value,
+        deskripsi: document.getElementById("plg-deskripsi").value.trim(),
+        poin: poin,
+        tindakLanjut: document.getElementById("plg-tindak").value.trim()
+      });
+      saveCachedData();
+      closeModal("modal-pelanggaran");
+      renderAll();
+      showToast("Pelanggaran tata tertib dicatat!");
+    }
+
+    function submitMasterPoin(e) {
+      e.preventDefault();
+      appState.data.masterPoin.push({
+        kode: document.getElementById("mp-kode").value.trim(),
+        kategori: document.getElementById("mp-kategori").value.trim(),
+        jenis: document.getElementById("mp-jenis").value.trim(),
+        poin: Number(document.getElementById("mp-poin").value) || 5,
+        sanksi: document.getElementById("mp-sanksi").value.trim()
+      });
+      saveCachedData();
+      closeModal("modal-master-poin");
+      renderAll();
+      showToast("Aturan master poin ditambahkan!");
+    }
+
+    let masterPage = 1;
+    let parsedImportRows = [];
+    let pendingConfirmCallback = null;
+    const buktiTempStore = { izin: "", abg: "" };
+
+    /* ==================== DETEKSI OTOMATIS ABSENSI & KOMPRESI FOTO BUKTI ==================== */
+    function getDeviceTypeLabel() {
+      const ua = navigator.userAgent || "";
+      if (/Android/i.test(ua)) return "HP Android";
+      if (/iPhone|iPad|iPod/i.test(ua)) return "Perangkat iOS";
+      return "Komputer/Web";
+    }
+
+    function detectAttendanceAutomatically(manualStatus) {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+      const waktuStr = `${hh}:${mm}`;
+
+      const jamMasukCfg = (appState.data.pengaturan && appState.data.pengaturan.JAM_MASUK) || "07:00";
+      const [inH, inM] = jamMasukCfg.split(":").map(n => parseInt(n, 10) || 0);
+      const batasMenit = inH * 60 + inM;
+      const sekarangMenit = now.getHours() * 60 + now.getMinutes();
+      const telatMenit = sekarangMenit - batasMenit;
+
+      let status = manualStatus;
+      let autoNote = "";
+
+      if (!status || status === "AUTO") {
+        if (telatMenit > 0) {
+          status = "Terlambat";
+          autoNote = `Terdeteksi otomatis telat ${telatMenit} menit (batas ${jamMasukCfg} WIB)`;
+        } else {
+          status = "Hadir";
+          autoNote = `Terdeteksi otomatis tepat waktu (< ${jamMasukCfg} WIB)`;
+        }
+      } else if (status === "Hadir" || status === "Terlambat") {
+        autoNote = telatMenit > 0
+          ? `Pukul ${waktuStr} WIB (+${telatMenit} mnt dari ${jamMasukCfg})`
+          : `Pukul ${waktuStr} WIB (tepat waktu)`;
+      } else {
+        autoNote = `Dicatat pukul ${waktuStr} WIB`;
+      }
+
+      autoNote += ` • ${getDeviceTypeLabel()}`;
+      return { tanggal: TODAY_STR, waktu: waktuStr, status, autoNote };
+    }
+
+    function captureOptionalGeoLocation(onDone) {
+      if (!navigator.geolocation) {
+        onDone("");
+        return;
+      }
+      let finished = false;
+      const timer = setTimeout(() => {
+        if (!finished) {
+          finished = true;
+          onDone("");
+        }
+      }, 2200);
+
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          if (finished) return;
+          finished = true;
+          clearTimeout(timer);
+          const lat = pos.coords.latitude.toFixed(5);
+          const lng = pos.coords.longitude.toFixed(5);
+          onDone(`GPS ${lat},${lng}`);
+        },
+        () => {
+          if (finished) return;
+          finished = true;
+          clearTimeout(timer);
+          onDone("");
+        },
+        { enableHighAccuracy: false, timeout: 2000, maximumAge: 60000 }
+      );
+    }
+
+    function handleBuktiImageSelect(e, prefix) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        const img = new Image();
+        img.onload = function() {
+          const maxDim = 900;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
+          buktiTempStore[prefix] = dataUrl;
+          const prevImg = document.getElementById(prefix + "-bukti-preview");
+          const prevWrap = document.getElementById(prefix + "-bukti-preview-wrap");
+          if (prevImg) prevImg.src = dataUrl;
+          if (prevWrap) prevWrap.classList.remove("hidden");
+        };
+        img.src = evt.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearBuktiImage(prefix) {
+      buktiTempStore[prefix] = "";
+      const inp = document.getElementById(prefix + "-bukti-file");
+      const prevImg = document.getElementById(prefix + "-bukti-preview");
+      const prevWrap = document.getElementById(prefix + "-bukti-preview-wrap");
+      if (inp) inp.value = "";
+      if (prevImg) prevImg.src = "";
+      if (prevWrap) prevWrap.classList.add("hidden");
+    }
+
+    async function uploadBuktiToDriveIfConnected(dataUrl, fileNamePrefix) {
+      if (!dataUrl || !API_CONFIG.getUrl()) return dataUrl || "";
+      try {
+        const base64Part = dataUrl.split(",")[1] || "";
+        const res = await callGasApi("uploadFileDrive", {
+          base64Data: base64Part,
+          mimeType: "image/jpeg",
+          fileName: `${fileNamePrefix}_${Date.now()}.jpg`
+        }, true);
+        if (res && res.status === "ok" && res.fileUrl) {
+          return res.fileUrl;
+        }
+      } catch (e) {}
+      return dataUrl;
+    }
+
+    function openLihatBuktiModal(title, buktiSrc, caption) {
+      if (!buktiSrc) return;
+      document.getElementById("lihat-bukti-title").textContent = title || "Lampiran Foto Bukti";
+      document.getElementById("lihat-bukti-caption").textContent = caption || "";
+      const imgEl = document.getElementById("lihat-bukti-img");
+      const linkEl = document.getElementById("lihat-bukti-drive-link");
+
+      if (buktiSrc.startsWith("http")) {
+        imgEl.src = "";
+        imgEl.classList.add("hidden");
+        linkEl.href = buktiSrc;
+        linkEl.classList.remove("hidden");
+      } else {
+        imgEl.src = buktiSrc;
+        imgEl.classList.remove("hidden");
+        linkEl.classList.add("hidden");
+      }
+      openModal("modal-lihat-bukti");
     }
 
     function genId(prefix) {
@@ -2262,69 +2646,33 @@
     function studentSelfAbsen() {
       const s = appState.session;
       const siswa = (appState.data.siswa || []).find(x => x.nis === s.refId) || { nis: s.refId || "20261001", nama: s.nama, kelas: s.kelasBinaan || "XII IPA 1" };
-      const nowTime = new Date().toTimeString().slice(0, 5);
-      appState.data.absensi.unshift({
-        id: genId("ABS"),
-        tanggal: TODAY_STR,
-        waktu: nowTime,
-        nis: siswa.nis,
-        nama: siswa.nama,
-        kelas: siswa.kelas,
-        status: "Hadir",
-        keterangan: "Absensi mandiri siswa"
+      const det = detectAttendanceAutomatically("AUTO");
+      showToast("Mendeteksi waktu & lokasi kehadiran...");
+      captureOptionalGeoLocation(gpsText => {
+        const ketFinal = [det.autoNote, gpsText].filter(Boolean).join(" • ");
+        appState.data.absensi.unshift({
+          id: genId("ABS"),
+          tanggal: det.tanggal,
+          waktu: det.waktu,
+          nis: siswa.nis,
+          nama: siswa.nama,
+          kelas: siswa.kelas,
+          status: det.status,
+          keterangan: ketFinal
+        });
+        saveCachedData();
+        renderAll();
+        showToast(`Absen tercatat otomatis: ${det.status} (${det.waktu} WIB)`);
       });
-      saveCachedData();
-      renderAll();
-      showToast("Kehadiran Anda tercatat pukul " + nowTime + " WIB");
     }
-
-    /* ==================== TAB 2: MONITORING & BK ==================== */
-    function syncRoleUI() {
-      const s = appState.session;
-      if (!s) return;
-      const normRoles = normalizeRolesList(s.roles);
-      s.roles = normRoles;
-      s.activeRole = normalizeRole(s.activeRole);
-
-      const roleText = ROLE_LABELS[s.activeRole] || s.activeRole;
-      const initialChar = (s.nama || "A").trim().charAt(0).toUpperCase();
-      document.getElementById("dropdown-user-name").textContent = s.nama;
-      document.getElementById("dropdown-user-role").textContent = roleText;
-      document.getElementById("header-avatar-initials").textContent = initialChar;
-      const ddInit = document.getElementById("dropdown-avatar-initials");
-      const mdInit = document.getElementById("modal-avatar-initials");
-      if (ddInit) ddInit.textContent = initialChar;
-      if (mdInit) mdInit.textContent = initialChar;
-      applyUserAvatarDisplay();
-
-      const isAdmin = isAdminRole();
-      const isStudent = isStudentRole();
-
-      const deskAdmin = document.getElementById("desk-group-admin");
-      const deskLap = document.getElementById("desk-nav-laporan");
-      const mobLap = document.getElementById("mob-more-laporan");
-      const mobMas = document.getElementById("mob-more-master");
-      const mobSis = document.getElementById("mob-more-sistem");
-      const msubGuru = document.getElementById("msub-btn-guru");
-      const btnTugas = document.getElementById("btn-add-tugas");
-
-      if (deskAdmin) deskAdmin.classList.toggle("hidden", !isAdmin);
-      if (deskLap) deskLap.classList.toggle("hidden", isStudent);
-      if (mobLap) mobLap.classList.toggle("hidden", isStudent);
-      if (mobMas) mobMas.classList.toggle("hidden", !isAdmin);
-      if (mobSis) mobSis.classList.toggle("hidden", !isAdmin);
-      if (msubGuru) msubGuru.classList.toggle("hidden", isStudent);
-      if (btnTugas) btnTugas.classList.toggle("hidden", isStudent);
-    }
-
     function setMonitoringSubtab(sub) {
       appState.monitoringSubtab = sub;
       saveSessionState();
       document.querySelectorAll(".msub-btn").forEach(b => {
         const active = b.getAttribute("data-msub") === sub;
         b.className = active
-          ? "msub-btn nb-btn-press btn-brand-solid px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold"
-          : "msub-btn btn-secondary-surface px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold";
+          ? "msub-btn nb-btn-press btn-brand-solid px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold text-center justify-center truncate"
+          : "msub-btn btn-secondary-surface px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold text-center justify-center truncate";
       });
       renderMonitoringTab();
     }
@@ -2340,11 +2688,11 @@
 
       if (sub === "absensi") {
         actWrap.innerHTML = isStudent
-          ? `<button type="button" onclick="studentSelfAbsen()" class="nb-btn-press btn-brand-solid px-3.5 py-2 rounded-xl text-xs font-extrabold">+ Absen Mandiri</button>`
-          : `<button type="button" onclick="openAbsenMassalModal()" class="nb-btn-press btn-brand-solid px-3.5 py-2 rounded-xl text-xs font-extrabold">+ Absen Massal</button>
-             <button type="button" onclick="openModal('modal-absensi')" class="btn-secondary-surface px-3.5 py-2 rounded-xl text-xs font-extrabold">+ Individu</button>`;
+          ? `<button type="button" onclick="studentSelfAbsen()" class="col-span-2 nb-btn-press btn-brand-solid px-3.5 py-2 rounded-xl text-xs font-extrabold text-center">+ Absen Mandiri (Auto)</button>`
+          : `<button type="button" onclick="openAbsenMassalModal()" class="nb-btn-press btn-brand-solid px-3.5 py-2 rounded-xl text-xs font-extrabold text-center">+ Absen Massal</button>
+             <button type="button" onclick="openModal('modal-absensi')" class="btn-secondary-surface px-3.5 py-2 rounded-xl text-xs font-extrabold text-center">+ Individu</button>`;
         const rows = isStudent ? d.absensi.filter(a => a.nis === appState.session.refId) : d.absensi;
-        listWrap.innerHTML = `<div class="unified-list-card">${rows.map((a, idx) => `
+        listWrap.innerHTML = `<div class="unified-list-card">${rows.length ? rows.map((a, idx) => `
           <div class="unified-list-row p-4 flex items-start justify-between gap-3">
             <div class="flex items-start gap-2.5 min-w-0 flex-1">
               <span class="w-6 h-6 rounded-lg bg-yellow-100 border border-slate-900 text-[11px] font-extrabold text-slate-900 flex items-center justify-center shrink-0 mt-0.5 tabular-nums">${idx + 1}</span>
@@ -2355,38 +2703,40 @@
             </div>
             <span class="px-2.5 py-0.5 rounded-full ${statusBadgeClass(a.status)} border border-slate-900 text-[10px] font-extrabold shrink-0 mt-0.5">${esc(a.status)}</span>
           </div>
-        `).join("")}</div>`;
+        `).join("") : `<div class="p-6 text-center text-xs font-semibold text-slate-500">Belum ada data absensi siswa.</div>`}</div>`;
       } else if (sub === "absensi_guru") {
-        actWrap.innerHTML = `<button type="button" onclick="openModal('modal-absensi-guru')" class="nb-btn-press btn-brand-solid px-3.5 py-2 rounded-xl text-xs font-extrabold">+ Catat Absensi Guru</button>`;
-        listWrap.innerHTML = `<div class="unified-list-card">${(d.absensiGuru || []).map((g, idx) => `
+        actWrap.innerHTML = `<button type="button" onclick="clearBuktiImage('abg'); openModal('modal-absensi-guru')" class="col-span-2 sm:col-span-1 nb-btn-press btn-brand-solid px-3.5 py-2 rounded-xl text-xs font-extrabold text-center">+ Catat Absensi Guru</button>`;
+        listWrap.innerHTML = `<div class="unified-list-card">${(d.absensiGuru || []).length ? (d.absensiGuru || []).map((g, idx) => `
           <div class="unified-list-row p-4 flex items-start justify-between gap-3">
-            <div class="flex items-start gap-2.5 min-w-0">
+            <div class="flex items-start gap-2.5 min-w-0 flex-1">
               <span class="w-6 h-6 rounded-lg bg-yellow-100 border border-slate-900 text-[11px] font-extrabold text-slate-900 flex items-center justify-center shrink-0 mt-0.5 tabular-nums">${idx + 1}</span>
-              <div class="min-w-0 space-y-0.5">
+              <div class="min-w-0 space-y-1">
                 <p class="text-xs sm:text-sm font-extrabold text-slate-900 break-words">${esc(g.nama)}</p>
                 <p class="text-[11px] font-semibold text-slate-600">${esc(g.tanggal)} • ${esc(g.waktu)} WIB • ${esc(g.isPiket)}</p>
                 <p class="text-xs text-slate-700 break-words">${esc(g.keterangan)}</p>
+                ${g.buktiFoto ? `<button type="button" onclick="openLihatBuktiModal('Bukti Kehadiran: ${esc(g.nama)}', '${esc(g.buktiFoto)}', '${esc(g.status)} — ${esc(g.keterangan)}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-purple-100 border border-slate-900 text-[10px] font-extrabold text-slate-900 mt-1"><i data-lucide="image" class="w-3 h-3"></i> Lihat Foto Bukti</button>` : ""}
               </div>
             </div>
             <span class="px-2.5 py-0.5 rounded-full ${statusBadgeClass(g.status)} border border-slate-900 text-[10px] font-extrabold shrink-0">${esc(g.status)}</span>
           </div>
-        `).join("")}</div>`;
+        `).join("") : `<div class="p-6 text-center text-xs font-semibold text-slate-500">Belum ada data absensi guru.</div>`}</div>`;
       } else if (sub === "izin") {
-        actWrap.innerHTML = `<button type="button" onclick="openModal('modal-izin')" class="nb-btn-press btn-brand-solid px-3.5 py-2 rounded-xl text-xs font-extrabold">+ Ajukan Izin</button>`;
+        actWrap.innerHTML = `<button type="button" onclick="clearBuktiImage('izin'); openModal('modal-izin')" class="col-span-2 sm:col-span-1 nb-btn-press btn-brand-solid px-3.5 py-2 rounded-xl text-xs font-extrabold text-center">+ Ajukan Izin</button>`;
         const rows = isStudent ? d.izin.filter(i => i.nis === appState.session.refId) : d.izin;
-        listWrap.innerHTML = `<div class="unified-list-card">${rows.map((iz, idx) => `
+        listWrap.innerHTML = `<div class="unified-list-card">${rows.length ? rows.map((iz, idx) => `
           <div class="unified-list-row p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="flex items-start gap-2.5 min-w-0">
               <span class="w-6 h-6 rounded-lg bg-yellow-100 border border-slate-900 text-[11px] font-extrabold text-slate-900 flex items-center justify-center shrink-0 mt-0.5 tabular-nums">${idx + 1}</span>
-              <div class="min-w-0 space-y-0.5">
+              <div class="min-w-0 space-y-1">
                 <div class="flex flex-wrap items-center gap-1.5">
                   <span class="text-xs sm:text-sm font-extrabold text-slate-900">${esc(iz.nama)}</span>
                   <span class="text-[11px] font-semibold text-slate-500">(${esc(iz.kelas)} • ${esc(iz.jenis)})</span>
                 </div>
                 <p class="text-xs text-slate-700 break-words">${esc(iz.tanggal)} — ${esc(iz.alasan)}</p>
+                ${iz.buktiFoto ? `<button type="button" onclick="openLihatBuktiModal('Bukti ${esc(iz.jenis)}: ${esc(iz.nama)}', '${esc(iz.buktiFoto)}', '${esc(iz.tanggal)} — ${esc(iz.alasan)}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-yellow-100 border border-slate-900 text-[10px] font-extrabold text-slate-900"><i data-lucide="image" class="w-3 h-3"></i> Lihat Foto Bukti</button>` : ""}
               </div>
             </div>
-            <div class="flex items-center gap-2 shrink-0 pl-8 sm:pl-0">
+            <div class="flex flex-wrap items-center gap-2 shrink-0 pl-8 sm:pl-0">
               <span class="px-2.5 py-0.5 rounded-full ${statusBadgeClass(iz.status)} border border-slate-900 text-[10px] font-extrabold">${esc(iz.status)}</span>
               ${!isStudent && iz.status === "Menunggu" ? `
                 <button type="button" onclick="approveIzin('${esc(iz.id)}','Disetujui')" class="nb-btn-press px-2.5 py-1 rounded-lg bg-emerald-200 border border-slate-900 text-[11px] font-extrabold">Setujui</button>
@@ -2394,11 +2744,11 @@
               ` : ""}
             </div>
           </div>
-        `).join("")}</div>`;
+        `).join("") : `<div class="p-6 text-center text-xs font-semibold text-slate-500">Belum ada pengajuan izin.</div>`}</div>`;
       } else if (sub === "pelanggaran") {
-        actWrap.innerHTML = isStudent ? "" : `<button type="button" onclick="openModal('modal-pelanggaran')" class="nb-btn-press card-coral px-3.5 py-2 rounded-xl text-xs font-extrabold">+ Catat Pelanggaran</button>`;
+        actWrap.innerHTML = isStudent ? "" : `<button type="button" onclick="openModal('modal-pelanggaran')" class="col-span-2 sm:col-span-1 nb-btn-press card-coral px-3.5 py-2 rounded-xl text-xs font-extrabold text-center">+ Catat Pelanggaran</button>`;
         const rows = isStudent ? d.pelanggaran.filter(p => p.nis === appState.session.refId) : d.pelanggaran;
-        listWrap.innerHTML = `<div class="unified-list-card">${rows.map((p, idx) => `
+        listWrap.innerHTML = `<div class="unified-list-card">${rows.length ? rows.map((p, idx) => `
           <div class="unified-list-row p-4 flex items-start justify-between gap-3">
             <div class="flex items-start gap-2.5 min-w-0">
               <span class="w-6 h-6 rounded-lg bg-rose-100 border border-slate-900 text-[11px] font-extrabold text-slate-900 flex items-center justify-center shrink-0 mt-0.5 tabular-nums">${idx + 1}</span>
@@ -2410,11 +2760,11 @@
             </div>
             <span class="px-2.5 py-0.5 rounded-full bg-rose-200 border border-slate-900 text-[10px] font-extrabold shrink-0">+${p.poin} Poin</span>
           </div>
-        `).join("")}</div>`;
+        `).join("") : `<div class="p-6 text-center text-xs font-semibold text-slate-500">Belum ada catatan pelanggaran.</div>`}</div>`;
       } else if (sub === "bk") {
-        actWrap.innerHTML = isStudent ? "" : `<button type="button" onclick="openModal('modal-bk')" class="nb-btn-press btn-brand-solid px-3.5 py-2 rounded-xl text-xs font-extrabold">+ Catat Pembinaan BK</button>`;
+        actWrap.innerHTML = isStudent ? "" : `<button type="button" onclick="openModal('modal-bk')" class="col-span-2 sm:col-span-1 nb-btn-press btn-brand-solid px-3.5 py-2 rounded-xl text-xs font-extrabold text-center">+ Catat Pembinaan BK</button>`;
         const rows = isStudent ? d.pembinaan.filter(b => b.nis === appState.session.refId) : d.pembinaan;
-        listWrap.innerHTML = `<div class="unified-list-card">${rows.map((b, idx) => `
+        listWrap.innerHTML = `<div class="unified-list-card">${rows.length ? rows.map((b, idx) => `
           <div class="unified-list-row p-4 flex items-start gap-2.5">
             <span class="w-6 h-6 rounded-lg bg-purple-100 border border-slate-900 text-[11px] font-extrabold text-slate-900 flex items-center justify-center shrink-0 mt-0.5 tabular-nums">${idx + 1}</span>
             <div class="min-w-0 flex-1 space-y-1">
@@ -2426,10 +2776,10 @@
               <p class="text-[11px] font-semibold text-slate-500">${esc(b.tanggal)} • Status: ${esc(b.statusKasus)}</p>
             </div>
           </div>
-        `).join("")}</div>`;
+        `).join("") : `<div class="p-6 text-center text-xs font-semibold text-slate-500">Belum ada catatan pembinaan BK.</div>`}</div>`;
       } else if (sub === "poin") {
-        actWrap.innerHTML = isStudent ? "" : `<button type="button" onclick="openModal('modal-master-poin')" class="nb-btn-press btn-brand-solid px-3.5 py-2 rounded-xl text-xs font-extrabold">+ Aturan Poin</button>`;
-        listWrap.innerHTML = `<div class="unified-list-card">${(d.masterPoin || []).map((mp, idx) => `
+        actWrap.innerHTML = isStudent ? "" : `<button type="button" onclick="openModal('modal-master-poin')" class="col-span-2 sm:col-span-1 nb-btn-press btn-brand-solid px-3.5 py-2 rounded-xl text-xs font-extrabold text-center">+ Aturan Poin</button>`;
+        listWrap.innerHTML = `<div class="unified-list-card">${(d.masterPoin || []).length ? (d.masterPoin || []).map((mp, idx) => `
           <div class="unified-list-row p-4 flex items-center justify-between gap-3">
             <div class="flex items-start gap-2.5 min-w-0">
               <span class="w-6 h-6 rounded-lg bg-yellow-100 border border-slate-900 text-[11px] font-extrabold text-slate-900 flex items-center justify-center shrink-0 mt-0.5 tabular-nums">${idx + 1}</span>
@@ -2440,137 +2790,56 @@
             </div>
             <span class="px-2.5 py-0.5 rounded-full bg-yellow-200 border border-slate-900 text-[10px] font-extrabold shrink-0">+${mp.poin} Poin</span>
           </div>
-        `).join("")}</div>`;
+        `).join("") : `<div class="p-6 text-center text-xs font-semibold text-slate-500">Belum ada aturan master poin.</div>`}</div>`;
       }
+      if (typeof lucide !== "undefined" && lucide.createIcons) lucide.createIcons();
     }
-
-    function openQuickAddModal() {
-      const grid = document.getElementById("quick-add-grid");
-      if (!grid) return;
-      if (isStudentRole()) {
-        grid.innerHTML = `
-          <button type="button" onclick="closeModal('modal-quick-add'); studentSelfAbsen()" class="info-box-emerald p-4 rounded-2xl text-left space-y-1">
-            <p class="text-xs font-extrabold text-slate-900">Absen Hadir</p>
-            <p class="text-[11px] text-slate-600">Catat kehadiran hari ini</p>
-          </button>
-          <button type="button" onclick="closeModal('modal-quick-add'); openModal('modal-izin')" class="info-box-amber p-4 rounded-2xl text-left space-y-1">
-            <p class="text-xs font-extrabold text-slate-900">Ajukan Izin</p>
-            <p class="text-[11px] text-slate-600">Kirim izin / sakit</p>
-          </button>
-        `;
-      } else {
-        grid.innerHTML = `
-          <button type="button" onclick="closeModal('modal-quick-add'); openAbsenMassalModal()" class="info-box-brand p-4 rounded-2xl text-left space-y-1">
-            <p class="text-xs font-extrabold text-slate-900">Absen Massal</p>
-            <p class="text-[11px] text-slate-600">Rekap 1 kelas cepat</p>
-          </button>
-          <button type="button" onclick="closeModal('modal-quick-add'); openModal('modal-absensi-guru')" class="info-box-amber p-4 rounded-2xl text-left space-y-1">
-            <p class="text-xs font-extrabold text-slate-900">Absensi Guru</p>
-            <p class="text-[11px] text-slate-600">Hadir / Titip Tugas</p>
-          </button>
-          <button type="button" onclick="closeModal('modal-quick-add'); openModal('modal-pelanggaran')" class="info-box-rose p-4 rounded-2xl text-left space-y-1">
-            <p class="text-xs font-extrabold text-slate-900">Pelanggaran</p>
-            <p class="text-[11px] text-slate-600">Catat poin tata tertib</p>
-          </button>
-          <button type="button" onclick="closeModal('modal-quick-add'); openModal('modal-tugas')" class="info-box-emerald p-4 rounded-2xl text-left space-y-1">
-            <p class="text-xs font-extrabold text-slate-900">Tugas Baru</p>
-            <p class="text-[11px] text-slate-600">Delegasi tugas kelas</p>
-          </button>
-        `;
-      }
-      openModal("modal-quick-add");
-    }
-
-    function openAbsenMassalModal() {
-      populateSelectOptions();
-      renderMassalStudentList();
-      openModal("modal-absen-massal");
-    }
-
-    function renderMassalStudentList() {
-      const kls = document.getElementById("massal-kelas-select").value;
-      const list = (appState.data.siswa || []).filter(s => !kls || s.kelas === kls);
-      document.getElementById("massal-student-list").innerHTML = list.map((s, idx) => `
-        <div class="info-box-neutral p-3 rounded-xl flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-6 h-6 rounded-lg bg-yellow-100 border border-slate-900 text-[11px] font-extrabold text-slate-900 flex items-center justify-center shrink-0 tabular-nums">${idx + 1}</span>
-            <div class="min-w-0">
-              <p class="text-xs font-extrabold text-slate-900 truncate">${esc(s.nama)}</p>
-              <p class="text-[10px] font-semibold text-slate-500">NIS ${esc(s.nis)}</p>
-            </div>
-          </div>
-          <select data-massal-nis="${esc(s.nis)}" class="massal-status-sel nb-input px-2.5 py-1.5 rounded-lg text-xs font-bold">
-            <option value="Hadir">Hadir</option>
-            <option value="Terlambat">Terlambat</option>
-            <option value="Izin">Izin</option>
-            <option value="Sakit">Sakit</option>
-            <option value="Alpha">Alpha</option>
-          </select>
-        </div>
-      `).join("");
-    }
-
-    function setAllMassalHadir() {
-      document.querySelectorAll(".massal-status-sel").forEach(sel => sel.value = "Hadir");
-    }
-
-    function submitAbsensiMassal() {
-      const nowTime = new Date().toTimeString().slice(0, 5);
-      document.querySelectorAll(".massal-status-sel").forEach(sel => {
-        const nis = sel.getAttribute("data-massal-nis");
-        const st = sel.value;
-        const siswa = (appState.data.siswa || []).find(s => s.nis === nis);
-        if (siswa) {
-          appState.data.absensi.unshift({
-            id: genId("ABS"),
-            tanggal: TODAY_STR,
-            waktu: nowTime,
-            nis: siswa.nis,
-            nama: siswa.nama,
-            kelas: siswa.kelas,
-            status: st,
-            keterangan: "Absensi massal kelas"
-          });
-        }
-      });
-      recordLocalAudit("ABSENSI", "BATCH_CREATE", "MASSAL", "Simpan absensi massal kelas");
-      saveCachedData();
-      closeModal("modal-absen-massal");
-      renderAll();
-      showToast("Absensi massal kelas berhasil disimpan!");
-    }
-
     function submitAbsensi(e) {
       e.preventDefault();
       const nis = document.getElementById("abs-siswa").value;
-      const status = document.getElementById("abs-status").value;
-      const ket = document.getElementById("abs-ket").value;
+      const rawStatus = document.getElementById("abs-status").value;
+      const ket = document.getElementById("abs-ket").value.trim();
       const siswa = (appState.data.siswa || []).find(s => s.nis === nis);
       if (!siswa) return;
-      appState.data.absensi.unshift({
-        id: genId("ABS"),
-        tanggal: TODAY_STR,
-        waktu: new Date().toTimeString().slice(0, 5),
-        nis: siswa.nis,
-        nama: siswa.nama,
-        kelas: siswa.kelas,
-        status: status,
-        keterangan: ket || "-"
+
+      const det = detectAttendanceAutomatically(rawStatus);
+      captureOptionalGeoLocation(gpsText => {
+        const ketFinal = [ket, det.autoNote, gpsText].filter(Boolean).join(" • ");
+        appState.data.absensi.unshift({
+          id: genId("ABS"),
+          tanggal: det.tanggal,
+          waktu: det.waktu,
+          nis: siswa.nis,
+          nama: siswa.nama,
+          kelas: siswa.kelas,
+          status: det.status,
+          keterangan: ketFinal || "-"
+        });
+        saveCachedData();
+        closeModal("modal-absensi");
+        renderAll();
+        showToast(`Absensi siswa (${det.status}) disimpan otomatis!`);
       });
-      saveCachedData();
-      closeModal("modal-absensi");
-      renderAll();
-      showToast("Absensi siswa disimpan!");
     }
 
-    function submitAbsensiGuru(e) {
+    async function submitAbsensiGuru(e) {
       e.preventDefault();
       const nip = document.getElementById("abg-guru").value;
-      const status = document.getElementById("abg-status").value;
+      const rawStatus = document.getElementById("abg-status").value;
       const isPiket = document.getElementById("abg-is-piket").checked ? "Guru Piket" : "Guru Mapel";
-      const ket = document.getElementById("abg-ket").value;
+      const ket = document.getElementById("abg-ket").value.trim();
       const guru = (appState.data.guru || []).find(g => g.nip === nip);
       if (!guru) return;
+
+      const btn = document.getElementById("btn-submit-abg");
+      if (btn) btn.disabled = true;
+
+      const det = detectAttendanceAutomatically(rawStatus);
+      const status = det.status;
+      let uploadedBukti = "";
+      if (buktiTempStore.abg) {
+        uploadedBukti = await uploadBuktiToDriveIfConnected(buktiTempStore.abg, "Bukti_Guru_" + guru.nip);
+      }
 
       let linkedId = "-";
       const titipJudul = document.getElementById("abg-titip-judul").value.trim();
@@ -2589,32 +2858,38 @@
           deadline: TODAY_STR,
           progres: 0,
           status: "Baru",
-          bukti: "",
+          bukti: uploadedBukti,
           verifikator: "-",
           pembuat: guru.nama + " (Titip Piket)"
         });
       }
 
-      appState.data.absensiGuru.unshift({
-        id: genId("ABG"),
-        tanggal: TODAY_STR,
-        waktu: new Date().toTimeString().slice(0, 5),
-        nip: guru.nip,
-        nama: guru.nama,
-        jabatan: guru.jabatan,
-        status: status,
-        isPiket: isPiket,
-        keterangan: ket || "-",
-        idTugasPengganti: linkedId
+      captureOptionalGeoLocation(gpsText => {
+        const ketFinal = [ket, det.autoNote, gpsText].filter(Boolean).join(" • ");
+        appState.data.absensiGuru.unshift({
+          id: genId("ABG"),
+          tanggal: det.tanggal,
+          waktu: det.waktu,
+          nip: guru.nip,
+          nama: guru.nama,
+          jabatan: guru.jabatan,
+          status: status,
+          isPiket: isPiket,
+          keterangan: ketFinal || "-",
+          buktiFoto: uploadedBukti,
+          idTugasPengganti: linkedId
+        });
+        recordLocalAudit("ABSENSI_GURU", "CREATE", guru.nip, `Status ${status} untuk ${guru.nama}`);
+        clearBuktiImage("abg");
+        if (btn) btn.disabled = false;
+        saveCachedData();
+        closeModal("modal-absensi-guru");
+        renderAll();
+        showToast(`Absensi guru (${status}) berhasil disimpan!`);
       });
-      recordLocalAudit("ABSENSI_GURU", "CREATE", guru.nip, `Status ${status} untuk ${guru.nama}`);
-      saveCachedData();
-      closeModal("modal-absensi-guru");
-      renderAll();
-      showToast("Absensi guru berhasil disimpan!");
     }
 
-    function submitPengajuanIzin(e) {
+    async function submitPengajuanIzin(e) {
       e.preventDefault();
       const nis = document.getElementById("izin-siswa").value;
       const tanggal = document.getElementById("izin-tanggal").value;
@@ -2622,6 +2897,15 @@
       const alasan = document.getElementById("izin-alasan").value;
       const siswa = (appState.data.siswa || []).find(s => s.nis === nis);
       if (!siswa) return;
+
+      const btn = document.getElementById("btn-submit-izin");
+      if (btn) btn.disabled = true;
+
+      let uploadedBukti = "";
+      if (buktiTempStore.izin) {
+        uploadedBukti = await uploadBuktiToDriveIfConnected(buktiTempStore.izin, "Bukti_Izin_" + siswa.nis);
+      }
+
       appState.data.izin.unshift({
         id: genId("IZN"),
         tanggal: tanggal,
@@ -2630,88 +2914,16 @@
         kelas: siswa.kelas,
         jenis: jenis,
         alasan: alasan,
+        buktiFoto: uploadedBukti,
         status: "Menunggu",
         validator: "-"
       });
+      clearBuktiImage("izin");
+      if (btn) btn.disabled = false;
       saveCachedData();
       closeModal("modal-izin");
       renderAll();
-      showToast("Pengajuan izin terkirim!");
-    }
-
-    function approveIzin(idIzin, keputusan) {
-      requestConfirm({
-        title: keputusan === "Disetujui" ? "Setujui Pengajuan Izin?" : "Tolak Pengajuan Izin?",
-        message: "Status izin akan diperbarui dan disinkronkan ke log kehadiran siswa.",
-        danger: keputusan !== "Disetujui",
-        onConfirm: () => {
-          const iz = (appState.data.izin || []).find(i => i.id === idIzin);
-          if (!iz) return;
-          iz.status = keputusan;
-          iz.validator = appState.session ? appState.session.nama : "Piket";
-          if (keputusan === "Disetujui") {
-            appState.data.absensi.unshift({
-              id: genId("ABS"),
-              tanggal: iz.tanggal,
-              waktu: new Date().toTimeString().slice(0, 5),
-              nis: iz.nis,
-              nama: iz.nama,
-              kelas: iz.kelas,
-              status: iz.jenis,
-              keterangan: "Izin disetujui: " + iz.alasan
-            });
-          }
-          recordLocalAudit("IZIN", "APPROVE", idIzin, `${keputusan} izin ${iz.nama}`);
-          saveCachedData();
-          renderAll();
-          showToast("Status izin diperbarui: " + keputusan);
-        }
-      });
-    }
-
-    function submitPelanggaran(e) {
-      e.preventDefault();
-      const nis = document.getElementById("plg-siswa").value;
-      const kategori = document.getElementById("plg-kategori").value;
-      const poin = Number(document.getElementById("plg-poin").value) || 5;
-      const deskripsi = document.getElementById("plg-deskripsi").value;
-      const tindakLanjut = document.getElementById("plg-tindak").value;
-      const siswa = (appState.data.siswa || []).find(s => s.nis === nis);
-      if (!siswa) return;
-
-      appState.data.pelanggaran.unshift({
-        id: genId("PLG"),
-        tanggal: TODAY_STR,
-        nis: siswa.nis,
-        nama: siswa.nama,
-        kelas: siswa.kelas,
-        kategori: kategori,
-        deskripsi: deskripsi,
-        poin: poin,
-        tindakLanjut: tindakLanjut
-      });
-      siswa.poin = (Number(siswa.poin) || 0) + poin;
-      recordLocalAudit("PELANGGARAN", "CREATE", siswa.nis, `+${poin} poin untuk ${siswa.nama}: ${deskripsi}`);
-      saveCachedData();
-      closeModal("modal-pelanggaran");
-      renderAll();
-      showToast("Pelanggaran dicatat (+" + poin + " poin)");
-    }
-
-    function submitMasterPoin(e) {
-      e.preventDefault();
-      const kode = "MP-" + String((appState.data.masterPoin || []).length + 1).padStart(2, "0");
-      appState.data.masterPoin.push({
-        kode: kode,
-        kategori: document.getElementById("mp-kategori").value,
-        jenis: document.getElementById("mp-jenis").value,
-        poin: Number(document.getElementById("mp-poin").value) || 5,
-        sanksi: document.getElementById("mp-sanksi").value
-      });
-      saveCachedData();
-      closeModal("modal-master-poin");
-      renderAll();
-      showToast("Aturan poin baru ditambahkan!");
+      showToast("Pengajuan izin beserta lampiran terkirim!");
     }
 
     function submitPembinaanBK(e) {
@@ -3775,17 +3987,23 @@
 
       const d = appState.data;
       if (sub === "pengguna") {
-        actWrap.innerHTML = `<button type="button" onclick="openModal('modal-user-form')" class="nb-btn-press btn-brand-solid px-3.5 py-2 rounded-xl text-xs font-extrabold">+ Tambah Akun</button>`;
+        actWrap.innerHTML = `<button type="button" onclick="openAddPenggunaModal()" class="nb-btn-press btn-brand-solid px-3.5 py-2 rounded-xl text-xs font-extrabold">+ Tambah Akun</button>`;
         wrap.innerHTML = `<div class="unified-list-card">${(d.pengguna || []).map((u, idx) => `
-          <div class="unified-list-row p-4 flex items-center justify-between gap-3">
-            <div class="flex items-start gap-2.5 min-w-0">
+          <div class="unified-list-row p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-start gap-2.5 min-w-0 flex-1">
               <span class="w-6 h-6 rounded-lg bg-yellow-100 border border-slate-900 text-[11px] font-extrabold text-slate-900 flex items-center justify-center shrink-0 mt-0.5 tabular-nums">${idx + 1}</span>
-              <div class="min-w-0">
-                <p class="text-xs sm:text-sm font-extrabold text-slate-900">${esc(u.nama)} <span class="text-slate-500 font-semibold">(@${esc(u.username)})</span></p>
-                <p class="text-[11px] font-semibold text-purple-700">${esc(u.roles)}</p>
+              <div class="min-w-0 flex-1">
+                <p class="text-xs sm:text-sm font-extrabold text-slate-900 break-words">${esc(u.nama)} <span class="text-slate-500 font-semibold">(@${esc(u.username)})</span></p>
+                <p class="text-[11px] font-semibold text-purple-700 break-words">${esc(u.roles)} ${u.refId ? `• ID: ${esc(u.refId)}` : ""}</p>
               </div>
             </div>
-            <span class="px-2.5 py-0.5 rounded-full bg-emerald-200 border border-slate-900 text-[10px] font-extrabold shrink-0">${esc(u.status)}</span>
+            <div class="flex items-center justify-between sm:justify-end gap-2 pl-8 sm:pl-0 shrink-0">
+              <span class="px-2.5 py-0.5 rounded-full ${u.status === "Aktif" ? "bg-emerald-200" : "bg-slate-200"} border border-slate-900 text-[10px] font-extrabold">${esc(u.status)}</span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="editPenggunaModal('${esc(u.id)}')" class="nb-btn-press px-2.5 py-1 rounded-lg bg-yellow-200 border border-slate-900 text-[11px] font-extrabold text-slate-900">Edit</button>
+                <button type="button" onclick="deletePengguna('${esc(u.id)}')" class="nb-btn-press px-2.5 py-1 rounded-lg bg-rose-200 border border-slate-900 text-[11px] font-extrabold text-slate-900">Hapus</button>
+              </div>
+            </div>
           </div>
         `).join("")}</div>`;
       } else if (sub === "pengaturan") {
@@ -3810,76 +4028,129 @@
                   <input type="text" id="cfg-sem" value="${esc(cfg.SEMESTER || "")}" class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold" />
                 </div>
               </div>
-              <div>
-                <label class="text-xs font-extrabold text-slate-900">Nama Kepala Sekolah</label>
-                <input type="text" id="cfg-kepsek" value="${esc(cfg.KEPALA_SEKOLAH || "")}" class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold" />
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="text-xs font-extrabold text-slate-900">Nama Kepala Sekolah</label>
+                  <input type="text" id="cfg-kepsek" value="${esc(cfg.KEPALA_SEKOLAH || "")}" class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold" />
+                </div>
+                <div>
+                  <label class="text-xs font-extrabold text-slate-900">Batas Jam Masuk (Auto Absen)</label>
+                  <input type="time" id="cfg-jam-masuk" value="${esc(cfg.JAM_MASUK || "07:00")}" class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-bold" />
+                </div>
               </div>
               <button type="submit" class="nb-btn-press btn-brand-solid px-4 py-2.5 rounded-xl text-xs font-extrabold">Simpan Pengaturan Sekolah</button>
             </form>
 
-            <!-- Koneksi Backend Google Apps Script (Deployment Vercel) -->
-            <div class="nb-card p-5 space-y-3.5 max-w-xl">
+            <div class="nb-card p-5 space-y-3 max-w-xl">
               <div class="flex items-center justify-between gap-2">
                 <h4 class="text-sm font-extrabold text-slate-900">Koneksi Backend Google Apps Script</h4>
-                <span class="px-2.5 py-0.5 rounded-full ${currentGasUrl ? "bg-emerald-200" : "bg-yellow-200"} border border-slate-900 text-[10px] font-extrabold">
-                  ${currentGasUrl ? "Cloud GAS Terpasang" : "Mode Offline / Demo"}
-                </span>
+                <span class="px-2.5 py-0.5 rounded-full ${currentGasUrl ? "bg-emerald-200" : "bg-yellow-200"} border border-slate-900 text-[10px] font-extrabold">${currentGasUrl ? "Terhubung" : "Mode Lokal"}</span>
               </div>
-              <p class="text-xs text-slate-600 leading-relaxed">
-                Untuk deployment di <strong>Vercel</strong>, tempel URL Web App Google Apps Script (<code class="px-1 py-0.5 bg-slate-100 rounded text-[11px]">https://script.google.com/macros/s/.../exec</code>) di bawah ini agar data tersimpan ke Google Sheets.
-              </p>
-              <div>
-                <label class="text-xs font-extrabold text-slate-900">URL Web App Google Apps Script</label>
-                <input type="url" id="cfg-gas-url" value="${esc(currentGasUrl)}" placeholder="https://script.google.com/macros/s/AKfycb.../exec"
-                  class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-mono placeholder:text-slate-400" />
-              </div>
+              <input type="text" id="cfg-gas-url" value="${esc(currentGasUrl)}" placeholder="https://script.google.com/macros/s/.../exec" class="nb-input w-full px-4 py-2.5 rounded-xl text-xs font-semibold" />
               <div class="flex flex-wrap gap-2">
-                <button type="button" onclick="saveGasConnectionUrl()" class="nb-btn-press btn-brand-solid px-4 py-2 rounded-xl text-xs font-extrabold">Simpan URL Backend</button>
-                <button type="button" onclick="testGasConnection()" class="btn-secondary-surface px-4 py-2 rounded-xl text-xs font-extrabold">Uji Koneksi API</button>
+                <button type="button" onclick="saveGasConnectionUrl()" class="nb-btn-press btn-brand-solid px-3.5 py-2 rounded-xl text-xs font-extrabold">Simpan URL</button>
+                <button type="button" onclick="testGasConnection()" class="btn-secondary-surface px-3.5 py-2 rounded-xl text-xs font-extrabold">Uji Koneksi</button>
               </div>
             </div>
           </div>
         `;
       } else {
         actWrap.innerHTML = "";
-        wrap.innerHTML = `<div class="unified-list-card">${(d.auditLog || []).map((a, idx) => `
-          <div class="unified-list-row p-4 flex items-start justify-between gap-3">
-            <div class="flex items-start gap-2.5 min-w-0 flex-1">
-              <span class="w-6 h-6 rounded-lg bg-yellow-100 border border-slate-900 text-[11px] font-extrabold text-slate-900 flex items-center justify-center shrink-0 mt-0.5 tabular-nums">${idx + 1}</span>
-              <div class="min-w-0 flex-1 space-y-1">
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="px-2 py-0.5 rounded-md bg-slate-900 text-white text-[10px] font-extrabold">${esc(a.modul)}</span>
-                  <span class="text-[11px] font-extrabold text-slate-800">${esc(a.username)} (${esc(a.role)})</span>
-                  <span class="text-[11px] text-slate-500">${esc(a.timestamp)}</span>
-                </div>
-                <p class="text-xs text-slate-800 break-words leading-relaxed">${esc(a.detail)}</p>
-              </div>
+        const logs = d.auditLog || [];
+        wrap.innerHTML = `<div class="unified-list-card">${logs.length ? logs.slice(0, 50).map((lg, idx) => `
+          <div class="unified-list-row p-4 flex items-start gap-2.5">
+            <span class="w-6 h-6 rounded-lg bg-slate-100 border border-slate-900 text-[11px] font-extrabold text-slate-900 flex items-center justify-center shrink-0 mt-0.5 tabular-nums">${idx + 1}</span>
+            <div class="min-w-0 flex-1">
+              <p class="text-xs font-extrabold text-slate-900 break-words">[${esc(lg.modul)}] ${esc(lg.aksi)} — ${esc(lg.detail)}</p>
+              <p class="text-[11px] text-slate-500">${esc(lg.timestamp)} • Oleh: ${esc(lg.username)} (${esc(lg.role)})</p>
             </div>
-            <span class="px-2 py-0.5 rounded-full bg-emerald-200 border border-slate-900 text-[10px] font-extrabold shrink-0">${esc(a.aksi)}</span>
           </div>
-        `).join("")}</div>`;
+        `).join("") : `<div class="p-6 text-center text-xs font-semibold text-slate-500">Belum ada catatan aktivitas audit.</div>`}</div>`;
       }
+    }
+
+    function openAddPenggunaModal() {
+      document.getElementById("modal-user-title").textContent = "Tambah Akun Pengguna";
+      document.getElementById("musr-id").value = "";
+      document.getElementById("musr-username").value = "";
+      document.getElementById("musr-pin").value = "";
+      document.getElementById("musr-nama").value = "";
+      document.getElementById("musr-refid").value = "";
+      document.getElementById("musr-status").value = "Aktif";
+      document.querySelectorAll("input[name='musr-role']").forEach(cb => cb.checked = false);
+      openModal("modal-user-form");
+    }
+
+    function editPenggunaModal(idUser) {
+      const u = (appState.data.pengguna || []).find(x => x.id === idUser);
+      if (!u) return;
+      document.getElementById("modal-user-title").textContent = "Edit Akun Pengguna";
+      document.getElementById("musr-id").value = u.id;
+      document.getElementById("musr-username").value = u.username;
+      document.getElementById("musr-pin").value = "";
+      document.getElementById("musr-nama").value = u.nama;
+      document.getElementById("musr-refid").value = u.refId || "";
+      document.getElementById("musr-status").value = u.status || "Aktif";
+      const roleList = normalizeRolesList(u.roles);
+      document.querySelectorAll("input[name='musr-role']").forEach(cb => {
+        cb.checked = roleList.includes(cb.value);
+      });
+      openModal("modal-user-form");
+    }
+
+    function deletePengguna(idUser) {
+      const list = appState.data.pengguna || [];
+      const target = list.find(u => u.id === idUser);
+      if (!target) return;
+      if (appState.session && appState.session.idUser === idUser) {
+        showToast("Akun yang sedang aktif login tidak dapat dihapus.");
+        return;
+      }
+      const adminCount = list.filter(u => String(u.roles).includes("ADMIN")).length;
+      if (String(target.roles).includes("ADMIN") && adminCount <= 1) {
+        showToast("Minimal harus tersisa 1 akun Admin utama.");
+        return;
+      }
+      requestConfirm({
+        title: "Hapus Akun Pengguna?",
+        message: `Akun "${target.nama}" (@${target.username}) akan dihapus permanen.`,
+        danger: true,
+        onConfirm: () => {
+          appState.data.pengguna = list.filter(u => u.id !== idUser);
+          recordLocalAudit("PENGGUNA", "DELETE", idUser, `Menghapus akun ${target.username}`);
+          saveCachedData();
+          renderAll();
+          showToast("Akun pengguna berhasil dihapus.");
+        }
+      });
     }
 
     function submitDataPengguna(e) {
       e.preventDefault();
+      const editId = document.getElementById("musr-id").value.trim();
       const username = document.getElementById("musr-username").value.trim();
+      const pinBaru = document.getElementById("musr-pin").value.trim();
       const nama = document.getElementById("musr-nama").value.trim();
       const refId = document.getElementById("musr-refid").value.trim();
       const status = document.getElementById("musr-status").value;
       const checkedRoles = Array.from(document.querySelectorAll("input[name='musr-role']:checked")).map(cb => cb.value);
       const rolesStr = checkedRoles.length ? checkedRoles.join(",") : "GURU";
 
-      const existing = (appState.data.pengguna || []).find(u => u.username.toLowerCase() === username.toLowerCase());
+      const existing = (appState.data.pengguna || []).find(u => (editId && u.id === editId) || u.username.toLowerCase() === username.toLowerCase());
       if (existing) {
+        existing.username = username;
         existing.nama = nama;
         existing.roles = rolesStr;
         existing.refId = refId;
         existing.status = status;
+        if (pinBaru) existing.pin = pinBaru;
+        recordLocalAudit("PENGGUNA", "UPDATE", existing.id, `Memperbarui akun ${username}`);
       } else {
+        const newId = genId("USR");
         appState.data.pengguna.push({
-          id: genId("USR"),
+          id: newId,
           username,
+          pin: pinBaru || "123456",
           nama,
           roles: rolesStr,
           refId,
@@ -3887,6 +4158,7 @@
           status,
           lastLogin: "-"
         });
+        recordLocalAudit("PENGGUNA", "CREATE", newId, `Menambahkan akun ${username}`);
       }
       saveCachedData();
       closeModal("modal-user-form");
@@ -3900,6 +4172,10 @@
       appState.data.pengaturan.TAHUN_AJARAN = document.getElementById("cfg-ta").value.trim();
       appState.data.pengaturan.SEMESTER = document.getElementById("cfg-sem").value.trim();
       appState.data.pengaturan.KEPALA_SEKOLAH = document.getElementById("cfg-kepsek").value.trim();
+      const jamMasukInp = document.getElementById("cfg-jam-masuk");
+      if (jamMasukInp && jamMasukInp.value) {
+        appState.data.pengaturan.JAM_MASUK = jamMasukInp.value;
+      }
       saveCachedData();
       renderAll();
       showToast("Pengaturan sekolah disimpan!");
