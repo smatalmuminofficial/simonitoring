@@ -371,7 +371,7 @@
 
     <!-- Atas: Versi Aplikasi -->
     <div class="relative z-10 shrink-0">
-      <span class="px-3.5 py-1 rounded-full bg-white border border-slate-900 text-[11px] font-extrabold tracking-wider uppercase text-slate-900 shadow-[2px_2px_0px_#0F172A]">
+      <span id="welcome-school-badge" class="px-3.5 py-1 rounded-full bg-white border border-slate-900 text-[11px] font-extrabold tracking-wider uppercase text-slate-900 shadow-[2px_2px_0px_#0F172A]">
         v2.3 • SMA Terpadu Al-Mu'min
       </span>
     </div>
@@ -410,7 +410,7 @@
     </div>
 
     <!-- Bawah: Tahun Ajaran -->
-    <div class="relative z-10 shrink-0 text-[11px] font-extrabold text-slate-600">
+    <div id="welcome-ta-badge" class="relative z-10 shrink-0 text-[11px] font-extrabold text-slate-600">
       TA 2026/2027
     </div>
   </div>
@@ -435,7 +435,7 @@
             <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 leading-tight">
               Si<span class="underline decoration-3 decoration-[#FACC15] underline-offset-4">Monitoring</span>
             </h1>
-            <p class="text-xs font-bold text-slate-600">SMA Terpadu Al-Mu'min</p>
+            <p id="login-school-subtitle" class="text-xs font-bold text-slate-600">SMA Terpadu Al-Mu'min</p>
           </div>
         </div>
 
@@ -491,7 +491,7 @@
         </div>
         <div class="min-w-0">
           <p class="text-sm font-extrabold text-slate-900 truncate">SiMonitoring</p>
-          <p class="text-[11px] font-semibold text-slate-500 truncate">SMA Terpadu Al-Mu'min</p>
+          <p id="sidebar-school-subtitle" class="text-[11px] font-semibold text-slate-500 truncate">SMA Terpadu Al-Mu'min</p>
         </div>
       </div>
 
@@ -561,7 +561,7 @@
               <h2 class="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight truncate">
                 Si<span class="underline decoration-2 decoration-[#FACC15] underline-offset-2">Monitoring</span>
               </h2>
-              <p class="hidden sm:block text-[11px] font-semibold text-slate-500 truncate">SMA Terpadu Al-Mu'min</p>
+              <p id="header-school-subtitle" class="hidden sm:block text-[11px] font-semibold text-slate-500 truncate">SMA Terpadu Al-Mu'min</p>
             </div>
           </div>
 
@@ -651,7 +651,7 @@
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="min-w-0 space-y-0.5">
                   <h4 class="text-sm font-extrabold text-slate-900">Rekap Kehadiran Siswa & Guru</h4>
-                  <p class="text-xs text-slate-600 font-semibold truncate" id="home-piket-duty-label">Piket Hari Ini: Ust. Hendra Wijaya, S.Si.</p>
+                  <p class="text-xs text-slate-600 font-semibold truncate" id="home-piket-duty-label">Piket Hari Ini: Belum diatur</p>
                 </div>
                 <div class="grid grid-cols-3 sm:flex gap-2 shrink-0">
                   <button type="button" data-pperiod="today" onclick="setHomePiketPeriod('today')" class="pperiod-btn nb-btn-press btn-brand-solid px-3 py-1.5 rounded-xl text-[11px] font-extrabold text-center">Hari Ini</button>
@@ -2419,7 +2419,8 @@
           };
           appState.activeTab = "home";
           saveSessionState();
-          await syncFromGasBackend();
+          // Jalankan sinkronisasi data di latar belakang agar layar Beranda langsung terbuka instan
+          syncFromGasBackend(true);
         } else {
           const userObj = (appState.data.pengguna || []).find(u => String(u.username).toLowerCase() === uname.toLowerCase());
           const validPin = userObj ? String(userObj.pin || "123456") : "";
@@ -2577,7 +2578,23 @@
       }
     }
 
+    function applyDynamicSchoolBranding() {
+      const cfg = appState.data.pengaturan || {};
+      const namaSekolah = cfg.NAMA_SEKOLAH || "SMA Terpadu Al-Mu'min";
+      const ta = cfg.TAHUN_AJARAN || "2026/2027";
+      document.title = `SiMonitoring - ${namaSekolah}`;
+      const wBadge = document.getElementById("welcome-school-badge");
+      if (wBadge) wBadge.textContent = `v2.3 • ${namaSekolah}`;
+      const wTa = document.getElementById("welcome-ta-badge");
+      if (wTa) wTa.textContent = `TA ${ta}`;
+      ["login-school-subtitle", "sidebar-school-subtitle", "header-school-subtitle"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = namaSekolah;
+      });
+    }
+
     function renderAll() {
+      applyDynamicSchoolBranding();
       updateNotifBadge();
       renderHomeTab();
       renderMonitoringTab();
@@ -2633,6 +2650,14 @@
         const showBoard = !isStudent && (isAdminRole() || appState.session?.activeRole === "PIKET_BK");
         board.classList.toggle("hidden", !showBoard);
         if (showBoard) {
+          const namaHari = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"][new Date().getDay()];
+          const piketHariIni = (d.jadwalPiket || []).filter(p => String(p.hari || "").toLowerCase() === namaHari.toLowerCase());
+          const dutyEl = document.getElementById("home-piket-duty-label");
+          if (dutyEl) {
+            dutyEl.textContent = piketHariIni.length
+              ? `Piket Hari Ini (${namaHari}): ${piketHariIni.map(p => p.nama).join(", ")}`
+              : `Piket Hari Ini (${namaHari}): Belum diatur`;
+          }
           const factor = appState.homePiketPeriod === "today" ? 1 : appState.homePiketPeriod === "7d" ? 6 : 22;
           const guruHadir = (d.absensiGuru || []).filter(g => g.status === "Hadir" || g.status === "Terlambat").length;
           const guruAbsen = (d.absensiGuru || []).filter(g => g.status !== "Hadir" && g.status !== "Terlambat").length;
@@ -4416,18 +4441,39 @@
     }
 
     function markAllNotifRead() {
-      (appState.data.notifikasi || []).forEach(n => n.statusBaca = "Sudah Dibaca");
+      (appState.data.notifikasi || []).forEach(n => {
+        if (n.statusBaca !== "Sudah Dibaca") {
+          n.statusBaca = "Sudah Dibaca";
+          syncUpsertGas("Notifikasi", n.id, [n.id, n.tanggal, n.targetRole || "ALL", n.targetUser || "ALL", n.judul, n.pesan, n.statusBaca]);
+        }
+      });
       saveCachedData();
       updateNotifBadge();
       openNotifModal();
-      showToast("Semua notifikasi ditandai dibaca.");
+      showToast("Semua notifikasi ditandai dibaca & tersinkron ke Google Sheets.");
     }
 
     /* ==================== INISIALISASI SAAT HALAMAN DIMUAT ==================== */
     document.addEventListener("DOMContentLoaded", () => {
       loadCachedData();
+      applyDynamicSchoolBranding();
       updateHeaderDateTime();
       setInterval(updateHeaderDateTime, 15000);
+
+      // Auto-sync cepat setiap 8 detik & saat layar aplikasi dibuka kembali
+      let isSyncingNow = false;
+      setInterval(async () => {
+        if (appState.session && document.visibilityState === "visible" && !isSyncingNow) {
+          isSyncingNow = true;
+          try { await syncFromGasBackend(true); } finally { isSyncingNow = false; }
+        }
+      }, 8000);
+
+      document.addEventListener("visibilitychange", () => {
+        if (appState.session && document.visibilityState === "visible") {
+          syncFromGasBackend(true);
+        }
+      });
 
       const saved = loadSavedSession();
       if (saved && saved.session) {
