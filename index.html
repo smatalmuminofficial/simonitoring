@@ -462,11 +462,6 @@
             <span>Masuk</span>
             <i data-lucide="arrow-right" class="w-4 h-4"></i>
           </button>
-
-          <div class="pt-1 flex items-center justify-center gap-1.5 text-[11px] font-bold text-slate-600">
-            <span id="login-server-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
-            <span id="login-server-status">Terhubung ke Server Google Sheets</span>
-          </div>
         </form>
       </div>
 
@@ -1663,6 +1658,10 @@
           if (urlParam && urlParam.startsWith("https://")) {
             localStorage.setItem(STORAGE_KEYS.GAS_URL, urlParam);
             return urlParam;
+          }
+          if (this.DEFAULT_GAS_URL) {
+            localStorage.setItem(STORAGE_KEYS.GAS_URL, this.DEFAULT_GAS_URL);
+            return this.DEFAULT_GAS_URL;
           }
           const saved = (localStorage.getItem(STORAGE_KEYS.GAS_URL) || "").trim();
           if (saved) return saved;
@@ -4319,19 +4318,6 @@
       loadCachedData();
       updateHeaderDateTime();
       setInterval(updateHeaderDateTime, 15000);
-
-      const activeGasUrl = API_CONFIG.getUrl();
-      const srvDot = document.getElementById("login-server-dot");
-      const srvTxt = document.getElementById("login-server-status");
-      if (srvDot && srvTxt) {
-        if (activeGasUrl) {
-          srvDot.className = "w-2 h-2 rounded-full bg-emerald-500";
-          srvTxt.textContent = "Terhubung ke Server Sekolah";
-        } else {
-          srvDot.className = "w-2 h-2 rounded-full bg-amber-500";
-          srvTxt.textContent = "Mode Penyimpanan Lokal";
-        }
-      }
 
       const saved = loadSavedSession();
       if (saved && saved.session) {
