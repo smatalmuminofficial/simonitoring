@@ -463,16 +463,6 @@
             <i data-lucide="arrow-right" class="w-4 h-4"></i>
           </button>
         </form>
-
-        <!-- Pintasan Simulasi Peran -->
-        <div class="pt-3 border-t border-slate-900/15">
-          <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-600 mb-2 text-center">Akses Cepat Demo</p>
-          <div class="grid grid-cols-3 gap-2">
-            <button type="button" onclick="quickDemoLogin('superadmin','123456')" class="py-2 px-2 rounded-xl bg-purple-100 border border-slate-900 text-slate-900 text-[11px] font-extrabold hover:bg-purple-200 transition">Admin</button>
-            <button type="button" onclick="quickDemoLogin('piket','123456')" class="py-2 px-2 rounded-xl bg-emerald-100 border border-slate-900 text-slate-900 text-[11px] font-extrabold hover:bg-emerald-200 transition">Piket & BK</button>
-            <button type="button" onclick="quickDemoLogin('siswa01','123456')" class="py-2 px-2 rounded-xl bg-rose-100 border border-slate-900 text-slate-900 text-[11px] font-extrabold hover:bg-rose-200 transition">Siswa</button>
-          </div>
-        </div>
       </div>
 
       <!-- Tombol Kembali di Luar Kotak -->
@@ -1666,81 +1656,25 @@
         KEPALA_SEKOLAH: "H. Ahmad Fauzi, M.Pd.",
         AMBANG_POIN: "25"
       },
-      siswa: [
-        { nis: "20261001", nama: "Muhammad Fathan Al-Farizi", kelas: "XII IPA 1", wali: "Ust. Hendra Wijaya, S.Si.", poin: 5 },
-        { nis: "20261002", nama: "Aisyah Humaira Putri", kelas: "XII IPA 1", wali: "Ust. Hendra Wijaya, S.Si.", poin: 0 },
-        { nis: "20261003", nama: "Rizky Ramadhan Pratama", kelas: "XI IPS 1", wali: "Ustadzah Nurul Hidayah, M.Pd.", poin: 15 },
-        { nis: "20261004", nama: "Nabila Zahra Salsabila", kelas: "XI IPS 1", wali: "Ustadzah Nurul Hidayah, M.Pd.", poin: 0 },
-        { nis: "20261005", nama: "Zaidan Haris Maulana", kelas: "X Reguler A", wali: "Ust. Ridwan Kamil, S.Pd.", poin: 25 }
-      ],
-      guru: [
-        { id: "PTK-01", nip: "198804122014021001", nama: "Ust. Hendra Wijaya, S.Si.", jenis: "Guru", jabatan: "Guru Fisika & Piket", noHp: "081211112222", status: "Aktif" },
-        { id: "PTK-02", nip: "199007192016032002", nama: "Ustadzah Nurul Hidayah, M.Pd.", jenis: "Guru", jabatan: "Guru BK & Wali Kelas", noHp: "081233334444", status: "Aktif" },
-        { id: "PTK-03", nip: "199211052018011003", nama: "Ust. Ridwan Kamil, S.Pd.", jenis: "Guru", jabatan: "Guru Matematika", noHp: "081255556666", status: "Aktif" }
-      ],
-      kelas: [
-        { id: "KLS-01", namaKelas: "XII IPA 1", tingkat: "XII", program: "MIPA", waliNip: "198804122014021001", waliNama: "Ust. Hendra Wijaya, S.Si.", kapasitas: 32, tahunAjaran: "2026/2027" },
-        { id: "KLS-02", namaKelas: "XI IPS 1", tingkat: "XI", program: "IPS", waliNip: "199007192016032002", waliNama: "Ustadzah Nurul Hidayah, M.Pd.", kapasitas: 32, tahunAjaran: "2026/2027" },
-        { id: "KLS-03", namaKelas: "X Reguler A", tingkat: "X", program: "Reguler", waliNip: "199211052018011003", waliNama: "Ust. Ridwan Kamil, S.Pd.", kapasitas: 34, tahunAjaran: "2026/2027" }
-      ],
-      jadwalPiket: [
-        { id: "PKT-01", hari: "Senin", nip: "198804122014021001", nama: "Ust. Hendra Wijaya, S.Si.", shift: "06.45 - 15.00 WIB", keterangan: "Piket Gerbang & Absensi Pagi" },
-        { id: "PKT-02", hari: "Jumat", nip: "199007192016032002", nama: "Ustadzah Nurul Hidayah, M.Pd.", shift: "06.45 - 14.30 WIB", keterangan: "Piket & Pembinaan BK" }
-      ],
-      absensi: [
-        { id: "ABS-01", tanggal: TODAY_STR, waktu: "06:52", nis: "20261001", nama: "Muhammad Fathan Al-Farizi", kelas: "XII IPA 1", status: "Hadir", keterangan: "Tepat waktu" },
-        { id: "ABS-02", tanggal: TODAY_STR, waktu: "06:55", nis: "20261002", nama: "Aisyah Humaira Putri", kelas: "XII IPA 1", status: "Hadir", keterangan: "Tepat waktu" },
-        { id: "ABS-03", tanggal: TODAY_STR, waktu: "07:18", nis: "20261003", nama: "Rizky Ramadhan Pratama", kelas: "XI IPS 1", status: "Terlambat", keterangan: "Terlambat 18 menit" },
-        { id: "ABS-04", tanggal: TODAY_STR, waktu: "07:05", nis: "20261004", nama: "Nabila Zahra Salsabila", kelas: "XI IPS 1", status: "Izin", keterangan: "Izin kegiatan keluarga" },
-        { id: "ABS-05", tanggal: TODAY_STR, waktu: "06:58", nis: "20261005", nama: "Zaidan Haris Maulana", kelas: "X Reguler A", status: "Hadir", keterangan: "Tepat waktu" }
-      ],
-      absensiGuru: [
-        { id: "ABG-01", tanggal: TODAY_STR, waktu: "06:45", nip: "198804122014021001", nama: "Ust. Hendra Wijaya, S.Si.", jabatan: "Guru Fisika", status: "Hadir", isPiket: "Guru Piket", keterangan: "Bertugas piket gerbang", idTugasPengganti: "-" },
-        { id: "ABG-02", tanggal: TODAY_STR, waktu: "07:00", nip: "199211052018011003", nama: "Ust. Ridwan Kamil, S.Pd.", jabatan: "Guru Matematika", status: "Dinas Luar", isPiket: "Guru Mapel", keterangan: "MGMP Kabupaten", idTugasPengganti: "TGS-02" }
-      ],
-      izin: [
-        { id: "IZN-01", tanggal: TODAY_STR, nis: "20261004", nama: "Nabila Zahra Salsabila", kelas: "XI IPS 1", jenis: "Izin", alasan: "Menghadiri acara pernikahan kakak kandung", status: "Menunggu", validator: "-" }
-      ],
-      pelanggaran: [
-        { id: "PLG-01", tanggal: TODAY_STR, nis: "20261003", nama: "Rizky Ramadhan Pratama", kelas: "XI IPS 1", kategori: "Kedisiplinan", deskripsi: "Terlambat masuk gerbang sekolah > 15 menit", poin: 5, tindakLanjut: "Teguran Lisan & Catat Piket" },
-        { id: "PLG-02", tanggal: TODAY_STR, nis: "20261005", nama: "Zaidan Haris Maulana", kelas: "X Reguler A", kategori: "Kerapian", deskripsi: "Tidak memakai atribut dasi dan sabuk sekolah", poin: 10, tindakLanjut: "Pembinaan Wali Kelas" }
-      ],
-      masterPoin: [
-        { kode: "MP-01", kategori: "Kedisiplinan", jenis: "Terlambat masuk sekolah > 15 menit", poin: 5, sanksi: "Teguran Lisan & Piket Kebersihan" },
-        { kode: "MP-02", kategori: "Kerapian", jenis: "Atribut seragam tidak lengkap", poin: 10, sanksi: "Pembinaan Wali Kelas" },
-        { kode: "MP-03", kategori: "Sikap", jenis: "Meninggalkan pelajaran tanpa izin", poin: 15, sanksi: "Panggilan BK" }
-      ],
-      pembinaan: [
-        { id: "BK-01", tanggal: TODAY_STR, nis: "20261005", nama: "Zaidan Haris Maulana", kelas: "X Reguler A", poinSaatIni: 25, bentuk: "Konseling Individu", catatan: "Siswa berkomitmen melengkapi atribut seragam dan hadir lebih awal.", statusKasus: "Dalam Pantauan" }
-      ],
-      tugas: [
-        { id: "TGS-01", kategori: "Akademik", tipe: "Kelas", targetId: "XII IPA 1", targetNama: "XII IPA 1", judul: "Laporan Praktikum Hukum Newton", deskripsi: "Kumpulkan laporan hasil percobaan kelompok dalam format PDF.", deadline: TODAY_STR, progres: 65, status: "Berjalan", bukti: "", verifikator: "-", pembuat: "Ust. Hendra Wijaya, S.Si." },
-        { id: "TGS-02", kategori: "Tugas Pengganti", tipe: "Kelas", targetId: "X Reguler A", targetNama: "X Reguler A", judul: "[Titip Piket] Latihan Soal Aljabar LKS Hal. 34", deskripsi: "Dikerjakan di buku tugas dan dikumpulkan ke meja piket sebelum jam pulang.", deadline: TODAY_STR, progres: 40, status: "Baru", bukti: "", verifikator: "-", pembuat: "Ust. Ridwan Kamil, S.Pd. (Titip Piket)" }
-      ],
-      komentarTugas: [
-        { id: "KMT-01", idTugas: "TGS-01", waktu: TODAY_STR + " 08:15", penulis: "Ust. Hendra Wijaya (Guru)", pesan: "Pastikan grafik percepatan dilampirkan dengan jelas." }
-      ],
-      agenda: [
-        { id: "AGD-01", tanggal: TODAY_STR, waktu: "07:30", kategori: "Kegiatan Sekolah", judul: "Kultum Pagi & Pembinaan Karakter", lokasi: "Masjid Al-Mu'min", peserta: "Seluruh Siswa", deskripsi: "Pembinaan rutin pagi bersama dewan guru.", idTugasTerkait: "-", pembuat: "Administrator Utama" },
-        { id: "AGD-02", tanggal: TODAY_STR, waktu: "13:30", kategori: "Rapat", judul: "Rapat Evaluasi Kedisiplinan Bulanan", lokasi: "Ruang Guru", peserta: "Guru & Piket BK", deskripsi: "Evaluasi poin pelanggaran dan kehadiran siswa.", idTugasTerkait: "-", pembuat: "Administrator Utama" }
-      ],
-      pengumuman: [
-        { id: "PGM-01", tanggal: TODAY_STR, prioritas: "Penting", peserta: "Seluruh Warga Sekolah", judul: "Tertib Kehadiran Pagi Pukul 06.55 WIB", isi: "Seluruh siswa dimohon hadir di lingkungan sekolah maksimal pukul 06.55 WIB untuk mengikuti tadarus pagi bersama.", penulis: "Administrator Utama", rolePenulis: "Admin" },
-        { id: "PGM-02", tanggal: TODAY_STR, prioritas: "Info", peserta: "Khusus Guru & PTK", judul: "Batas Input Rekap Nilai Tengah Semester", isi: "Mohon Bapak/Ibu guru melengkapi rekap kehadiran dan penugasan kelas sebelum hari Jumat pekan depan.", penulis: "Administrator Utama", rolePenulis: "Admin" }
-      ],
-      notifikasi: [
-        { id: "NTF-01", tanggal: TODAY_STR + " 07:10", targetRole: "ALL", targetUser: "ALL", judul: "Izin Baru Menunggu Persetujuan", pesan: "Nabila Zahra Salsabila (XI IPS 1) mengajukan izin hari ini.", statusBaca: "Belum Dibaca" },
-        { id: "NTF-02", tanggal: TODAY_STR + " 07:05", targetRole: "ALL", targetUser: "ALL", judul: "Tugas Titipan Guru", pesan: "Ust. Ridwan Kamil menitipkan tugas pengganti untuk kelas X Reguler A.", statusBaca: "Belum Dibaca" }
-      ],
+      siswa: [],
+      guru: [],
+      kelas: [],
+      jadwalPiket: [],
+      absensi: [],
+      absensiGuru: [],
+      izin: [],
+      pelanggaran: [],
+      masterPoin: [],
+      pembinaan: [],
+      tugas: [],
+      komentarTugas: [],
+      agenda: [],
+      pengumuman: [],
+      notifikasi: [],
       pengguna: [
-        { id: "USR-01", username: "superadmin", nama: "Administrator Utama", roles: "ADMIN,PIKET_BK,GURU", refId: "ADM-01", kelasBinaan: "", status: "Aktif", lastLogin: TODAY_STR },
-        { id: "USR-02", username: "piket", nama: "Ust. Hendra Wijaya, S.Si.", roles: "PIKET_BK,GURU", refId: "198804122014021001", kelasBinaan: "XII IPA 1", status: "Aktif", lastLogin: TODAY_STR },
-        { id: "USR-03", username: "siswa01", nama: "Muhammad Fathan Al-Farizi", roles: "SISWA", refId: "20261001", kelasBinaan: "XII IPA 1", status: "Aktif", lastLogin: TODAY_STR }
+        { id: "USR-01", username: "admin", pin: "123456", nama: "Administrator Utama", roles: "ADMIN,PIKET_BK,GURU", refId: "ADM-01", kelasBinaan: "", status: "Aktif", lastLogin: "-" }
       ],
-      auditLog: [
-        { id: "AUD-01", timestamp: TODAY_STR + " 07:00:12", idUser: "USR-01", username: "superadmin", role: "ADMIN", modul: "SISTEM", aksi: "INIT", targetId: "DB", detail: "Inisialisasi portal SiMonitoring SMA Terpadu Al-Mu'min versi 2.3 berjalan normal dengan sinkronisasi data lokal & cloud.", status: "SUCCESS" },
-        { id: "AUD-02", timestamp: TODAY_STR + " 07:05:40", idUser: "USR-02", username: "piket", role: "PIKET_BK", modul: "ABSENSI_GURU", aksi: "CREATE", targetId: "199211052018011003", detail: "Mencatat status Dinas Luar untuk Ust. Ridwan Kamil, S.Pd. beserta tugas titipan untuk kelas X Reguler A.", status: "SUCCESS" }
-      ]
+      auditLog: []
     };
 
     const appState = {
@@ -1967,12 +1901,6 @@
       if (typeof lucide !== "undefined" && lucide.createIcons) lucide.createIcons();
     }
 
-    function quickDemoLogin(username, pin) {
-      document.getElementById("login-username").value = username;
-      document.getElementById("login-pin").value = pin;
-      authenticateUser(username, pin);
-    }
-
     function handleLoginSubmit(e) {
       e.preventDefault();
       const uname = document.getElementById("login-username").value.trim();
@@ -1980,54 +1908,127 @@
       authenticateUser(uname, pin);
     }
 
-    function authenticateUser(username, pin) {
+    async function callGasApi(action, payload, withAuth) {
+      const url = API_CONFIG.getUrl();
+      if (!url) return null;
+      const body = { action: action, payload: payload || {} };
+      if (withAuth && appState.session) {
+        body.auth = {
+          token: appState.session.token,
+          idUser: appState.session.idUser,
+          username: appState.session.username,
+          nama: appState.session.nama,
+          role: appState.session.activeRole
+        };
+      }
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(body)
+      });
+      return await res.json();
+    }
+
+    async function syncFromGasBackend() {
+      const url = API_CONFIG.getUrl();
+      if (!url || !appState.session) return;
+      try {
+        const res = await callGasApi("getBootstrapData", {}, true);
+        if (res && res.status === "ok" && res.data) {
+          appState.data = Object.assign({}, appState.data, res.data);
+          saveCachedData();
+          populateSelectOptions();
+          renderAll();
+        }
+      } catch (e) {}
+    }
+
+    async function authenticateUser(username, pin) {
       const errEl = document.getElementById("login-error-msg");
+      const btnSubmit = document.getElementById("btn-login-submit");
       if (errEl) errEl.classList.add("hidden");
 
-      const uname = String(username || "").trim().toLowerCase();
-      const userObj = (appState.data.pengguna || []).find(u => String(u.username).toLowerCase() === uname);
+      const uname = String(username || "").trim();
+      const cleanPin = String(pin || "").trim();
+      const gasUrl = API_CONFIG.getUrl();
 
-      if (!userObj || String(pin || "").length < 4) {
+      if (btnSubmit) btnSubmit.disabled = true;
+
+      try {
+        if (gasUrl) {
+          const res = await callGasApi("login", { username: uname, pin: cleanPin }, false);
+          if (!res || res.status !== "ok" || !res.session) {
+            if (errEl) {
+              errEl.textContent = (res && res.message) ? res.message : "Username atau PIN tidak sesuai di database.";
+              errEl.classList.remove("hidden");
+            }
+            return;
+          }
+          appState.session = {
+            token: res.session.token,
+            idUser: res.session.idUser,
+            username: res.session.username,
+            nama: res.session.nama,
+            roles: normalizeRolesList(res.session.roles),
+            activeRole: normalizeRole(res.session.activeRole),
+            refId: res.session.refId || "",
+            kelasBinaan: res.session.kelasBinaan || ""
+          };
+          appState.activeTab = "home";
+          saveSessionState();
+          await syncFromGasBackend();
+        } else {
+          const userObj = (appState.data.pengguna || []).find(u => String(u.username).toLowerCase() === uname.toLowerCase());
+          const validPin = userObj ? String(userObj.pin || "123456") : "";
+          if (!userObj || cleanPin.length < 4 || cleanPin !== validPin) {
+            if (errEl) {
+              errEl.textContent = "Username atau PIN tidak sesuai. Periksa kembali kredensial Anda.";
+              errEl.classList.remove("hidden");
+            }
+            return;
+          }
+          const roles = normalizeRolesList(userObj.roles);
+          appState.session = {
+            token: genId("SES"),
+            idUser: userObj.id,
+            username: userObj.username,
+            nama: userObj.nama,
+            roles: roles,
+            activeRole: roles[0],
+            refId: userObj.refId || "",
+            kelasBinaan: userObj.kelasBinaan || ""
+          };
+          appState.activeTab = "home";
+          saveSessionState();
+        }
+
+        populateSelectOptions();
+        syncRoleUI();
+        setMonitoringSubtab(appState.monitoringSubtab);
+        setKalenderSubtab(appState.kalenderSubtab);
+        setMasterSubtab(appState.masterSubtab);
+        setSistemSubtab(appState.sistemSubtab);
+        switchTab("home");
+
+        const l = document.getElementById("view-login");
+        const a = document.getElementById("view-app");
+        l.classList.add("screen-hidden");
+        setTimeout(() => {
+          l.classList.add("hidden");
+          a.classList.remove("hidden");
+          requestAnimationFrame(() => a.classList.remove("screen-hidden"));
+          if (typeof lucide !== "undefined" && lucide.createIcons) lucide.createIcons();
+        }, 180);
+
+        showToast("Selamat datang, " + appState.session.nama);
+      } catch (err) {
         if (errEl) {
-          errEl.textContent = "Username tidak ditemukan atau PIN kurang dari 4 karakter. Coba tombol Akses Cepat Demo.";
+          errEl.textContent = "Gagal menghubungi server Google Apps Script. Periksa koneksi internet Anda.";
           errEl.classList.remove("hidden");
         }
-        return;
+      } finally {
+        if (btnSubmit) btnSubmit.disabled = false;
       }
-
-      const roles = normalizeRolesList(userObj.roles);
-      appState.session = {
-        token: genId("SES"),
-        idUser: userObj.id,
-        username: userObj.username,
-        nama: userObj.nama,
-        roles: roles,
-        activeRole: roles[0],
-        refId: userObj.refId || "",
-        kelasBinaan: userObj.kelasBinaan || ""
-      };
-      appState.activeTab = "home";
-      saveSessionState();
-
-      populateSelectOptions();
-      syncRoleUI();
-      setMonitoringSubtab(appState.monitoringSubtab);
-      setKalenderSubtab(appState.kalenderSubtab);
-      setMasterSubtab(appState.masterSubtab);
-      setSistemSubtab(appState.sistemSubtab);
-      switchTab("home");
-
-      const l = document.getElementById("view-login");
-      const a = document.getElementById("view-app");
-      l.classList.add("screen-hidden");
-      setTimeout(() => {
-        l.classList.add("hidden");
-        a.classList.remove("hidden");
-        requestAnimationFrame(() => a.classList.remove("screen-hidden"));
-        if (typeof lucide !== "undefined" && lucide.createIcons) lucide.createIcons();
-      }, 180);
-
-      showToast("Selamat datang, " + appState.session.nama);
     }
 
     function logoutApp() {
@@ -3631,40 +3632,45 @@
           ]
         : [
             ["No", "NIS", "Nama Lengkap", "Kelas", "Wali Kelas"],
-            [1, "20261010", "Ahmad Zaki Al-Ghifari", "XII IPA 1", "Ust. Hendra Wijaya, S.Si."],
-            [2, "20261011", "Siti Rahmawati", "XI IPS 1", "Ustadzah Nurul Hidayah, M.Pd."]
+            [1, "20262001", "Ahmad Zaki Mubarok", "XII IPA 1", "Ust. Hendra Wijaya, S.Si."],
+            [2, "20262002", "Siti Khadijah Al-Kubra", "XI IPS 1", "Ustadzah Nurul Hidayah, M.Pd."]
           ];
-
-      if (typeof XLSX !== "undefined") {
-        const wb = XLSX.utils.book_new();
-        const ws = XLSX.utils.aoa_to_sheet(aoa);
-        ws["!cols"] = [{ wch: 6 }, { wch: 22 }, { wch: 30 }, { wch: 16 }, { wch: 28 }, { wch: 18 }];
-        XLSX.utils.book_append_sheet(wb, ws, isGuru ? "Template_PTK" : "Template_Siswa");
-        XLSX.writeFile(wb, isGuru ? "Template_Import_PTK_SiMonitoring.xlsx" : "Template_Import_Siswa_SiMonitoring.xlsx");
-        showToast("Template Excel (.xlsx) dengan No. Urut berhasil diunduh!");
-      } else {
-        showToast("Pustaka Excel sedang dimuat, silakan coba sesaat lagi.");
+      if (typeof XLSX === "undefined") {
+        showToast("Pustaka Excel sedang dimuat, silakan coba lagi.");
+        return;
       }
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.aoa_to_sheet(aoa);
+      ws["!cols"] = isGuru
+        ? [{ wch: 6 }, { wch: 22 }, { wch: 30 }, { wch: 18 }, { wch: 24 }, { wch: 16 }]
+        : [{ wch: 6 }, { wch: 16 }, { wch: 30 }, { wch: 16 }, { wch: 28 }];
+      XLSX.utils.book_append_sheet(wb, ws, isGuru ? "Template_PTK" : "Template_Siswa");
+      XLSX.writeFile(wb, isGuru ? "Template_Import_PTK.xlsx" : "Template_Import_Siswa.xlsx");
+      showToast("Template Excel (.xlsx) berhasil diunduh!");
     }
 
-    function handleImportFileUpload(event) {
-      const file = event.target.files && event.target.files[0];
+    function handleImportFileUpload(e) {
+      const file = e.target.files && e.target.files[0];
       if (!file) return;
+      const ext = file.name.split(".").pop().toLowerCase();
+      if (!["xlsx", "xls"].includes(ext)) {
+        showToast("Gunakan file Excel (.xlsx atau .xls).");
+        e.target.value = "";
+        return;
+      }
       if (typeof XLSX === "undefined") {
-        showToast("Pustaka pembaca Excel belum siap.");
+        showToast("Pustaka Excel sedang dimuat, coba lagi.");
         return;
       }
       const reader = new FileReader();
       reader.onload = function(evt) {
-        const data = new Uint8Array(evt.target.result);
-        const workbook = XLSX.read(data, { type: "array" });
-        const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
-        const rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: "" });
-        const tsvText = rows
-          .filter(r => Array.isArray(r) && r.some(cell => String(cell).trim() !== ""))
-          .map(r => r.map(cell => String(cell).trim()).join("\t"))
+        const wb = XLSX.read(evt.target.result, { type: "array" });
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+        document.getElementById("import-raw-textarea").value = rows
+          .filter(r => r.some(cell => String(cell).trim() !== ""))
+          .map(r => r.map(c => String(c).trim()).join("\t"))
           .join("\n");
-        document.getElementById("import-raw-textarea").value = tsvText;
         previewImportRows();
       };
       reader.readAsArrayBuffer(file);
@@ -3676,48 +3682,40 @@
       const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       const valid = [];
 
-      lines.forEach((line, idx) => {
-        const cols = line.includes("\t") ? line.split("\t") : line.split(/\s{2,}|\|/);
-        let offset = 0;
-        const firstColUpper = String(cols[0] || "").trim().toUpperCase();
-        const secondColUpper = String(cols[1] || "").trim().toUpperCase();
+      lines.forEach(line => {
+        const cols = line.includes("\t") ? line.split("\t").map(c => c.trim()) : line.split("|").map(c => c.trim());
+        const firstLow = (cols[0] || "").toLowerCase();
+        const secondLow = (cols[1] || "").toLowerCase();
+        if (firstLow === "no" || firstLow === "nis" || firstLow === "nip" || secondLow === "nis" || secondLow === "nip") return;
 
-        // Lewati baris header jika berisi judul kolom (No / NIS / NIP)
-        if (idx === 0 && (firstColUpper === "NO" || firstColUpper === "NO." || firstColUpper === "NIS" || firstColUpper === "NIP" || secondColUpper === "NIS" || secondColUpper === "NIP")) {
-          return;
-        }
-
-        // Deteksi otomatis apakah kolom pertama adalah No. Urut (angka kecil 1-9999 dan kolom berikutnya berisi NIS/NIP)
-        if (cols.length >= 3 && /^\d{1,4}$/.test(String(cols[0] || "").trim()) && String(cols[1] || "").trim().length >= 4) {
-          offset = 1;
-        }
-
-        const c0 = String(cols[offset] || "").trim();
-        const c1 = String(cols[offset + 1] || "").trim();
-        if (!c0 || !c1) return;
+        // Jika kolom pertama berupa nomor urut (1, 2, 3...) dan kolom kedua NIS/NIP panjang
+        const hasNoCol = /^\d{1,4}$/.test(cols[0] || "") && String(cols[1] || "").length >= 4;
+        const dataCols = hasNoCol ? cols.slice(1) : cols;
 
         if (isGuru) {
-          valid.push({
-            noUrut: valid.length + 1,
-            nip: c0,
-            nama: c1,
-            jenis: String(cols[offset + 2] || "Guru").trim() || "Guru",
-            jabatan: String(cols[offset + 3] || "Guru Mapel").trim() || "Guru Mapel",
-            noHp: String(cols[offset + 4] || "-").trim() || "-"
-          });
+          if (dataCols.length >= 2 && dataCols[0] && dataCols[1]) {
+            valid.push({
+              nip: dataCols[0],
+              nama: dataCols[1],
+              jenis: dataCols[2] || "Guru",
+              jabatan: dataCols[3] || "Guru Mapel",
+              noHp: dataCols[4] || "-"
+            });
+          }
         } else {
-          valid.push({
-            noUrut: valid.length + 1,
-            nis: c0,
-            nama: c1,
-            kelas: String(cols[offset + 2] || "XII IPA 1").trim() || "XII IPA 1",
-            wali: String(cols[offset + 3] || "-").trim() || "-"
-          });
+          if (dataCols.length >= 3 && dataCols[0] && dataCols[1]) {
+            valid.push({
+              nis: dataCols[0],
+              nama: dataCols[1],
+              kelas: dataCols[2] || "X Reguler A",
+              wali: dataCols[3] || "-"
+            });
+          }
         }
       });
 
       parsedImportRows = valid;
-      document.getElementById("import-preview-badge").textContent = `Siap memproses: No. 1 s.d. ${valid.length} (${valid.length} baris valid terdeteksi).`;
+      document.getElementById("import-preview-badge").textContent = `Siap memproses: ${valid.length} baris valid terdeteksi.`;
     }
 
     function submitImportMaster() {
@@ -3727,33 +3725,36 @@
       }
       const isGuru = appState.masterSubtab === "guru";
       if (isGuru) {
-        parsedImportRows.forEach(({ noUrut, ...item }) => {
-          const ex = (appState.data.guru || []).find(g => g.nip === item.nip);
-          if (ex) {
-            Object.assign(ex, item);
-          } else {
-            appState.data.guru.push({ id: genId("PTK"), ...item, status: "Aktif" });
-          }
+        parsedImportRows.forEach(r => {
+          appState.data.guru.push({
+            id: genId("PTK"),
+            nip: r.nip,
+            nama: r.nama,
+            jenis: r.jenis,
+            jabatan: r.jabatan,
+            noHp: r.noHp,
+            status: "Aktif"
+          });
         });
       } else {
-        parsedImportRows.forEach(({ noUrut, ...item }) => {
-          const ex = (appState.data.siswa || []).find(s => s.nis === item.nis);
-          if (ex) {
-            Object.assign(ex, item);
-          } else {
-            appState.data.siswa.push({ ...item, poin: 0 });
-          }
+        parsedImportRows.forEach(r => {
+          appState.data.siswa.push({
+            nis: r.nis,
+            nama: r.nama,
+            kelas: r.kelas,
+            wali: r.wali,
+            poin: 0
+          });
         });
       }
-      recordLocalAudit(isGuru ? "MASTER_GURU" : "MASTER_SISWA", "EXCEL_IMPORT", "IMPORT", `Import No. 1-${parsedImportRows.length} (${parsedImportRows.length} baris) dari Excel`);
       saveCachedData();
       populateSelectOptions();
       closeModal("modal-import-master");
       renderAll();
-      showToast(`Berhasil mengimpor No. 1–${parsedImportRows.length} data dari Excel!`);
+      showToast(`${parsedImportRows.length} data berhasil diimpor dari Excel!`);
     }
 
-    /* ==================== TAB 7: PENGATURAN & AUDIT LOG (AUTO-WRAP RAPI) ==================== */
+    /* ==================== TAB 7: AKUN & PENGATURAN + AUDIT LOG ==================== */
     function setSistemSubtab(sub) {
       appState.sistemSubtab = sub;
       saveSessionState();
@@ -3772,164 +3773,104 @@
       const wrap = document.getElementById("sistem-content-wrapper");
       if (!actWrap || !wrap) return;
 
+      const d = appState.data;
       if (sub === "pengguna") {
         actWrap.innerHTML = `<button type="button" onclick="openModal('modal-user-form')" class="nb-btn-press btn-brand-solid px-3.5 py-2 rounded-xl text-xs font-extrabold">+ Tambah Akun</button>`;
-        wrap.innerHTML = `<div class="unified-list-card">${(appState.data.pengguna || []).map(u => `
-          <div class="unified-list-row p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div class="min-w-0">
-              <p class="text-xs sm:text-sm font-extrabold text-slate-900 break-words">${esc(u.nama)} <span class="text-xs font-semibold text-slate-500">(@${esc(u.username)})</span></p>
-              <p class="text-[11px] font-bold text-purple-700 break-words">Peran: ${esc(u.roles)}</p>
+        wrap.innerHTML = `<div class="unified-list-card">${(d.pengguna || []).map((u, idx) => `
+          <div class="unified-list-row p-4 flex items-center justify-between gap-3">
+            <div class="flex items-start gap-2.5 min-w-0">
+              <span class="w-6 h-6 rounded-lg bg-yellow-100 border border-slate-900 text-[11px] font-extrabold text-slate-900 flex items-center justify-center shrink-0 mt-0.5 tabular-nums">${idx + 1}</span>
+              <div class="min-w-0">
+                <p class="text-xs sm:text-sm font-extrabold text-slate-900">${esc(u.nama)} <span class="text-slate-500 font-semibold">(@${esc(u.username)})</span></p>
+                <p class="text-[11px] font-semibold text-purple-700">${esc(u.roles)}</p>
+              </div>
             </div>
-            <span class="self-start sm:self-center px-2.5 py-0.5 rounded-full bg-emerald-200 border border-slate-900 text-[10px] font-extrabold shrink-0">${esc(u.status)}</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-emerald-200 border border-slate-900 text-[10px] font-extrabold shrink-0">${esc(u.status)}</span>
           </div>
         `).join("")}</div>`;
       } else if (sub === "pengaturan") {
         actWrap.innerHTML = "";
-        const cfg = appState.data.pengaturan || {};
+        const cfg = d.pengaturan || {};
         const currentGasUrl = API_CONFIG.getUrl();
         wrap.innerHTML = `
           <div class="space-y-4">
-            <div class="nb-card p-5 space-y-3.5">
-              <div class="flex items-start justify-between gap-2">
-                <div>
-                  <h4 class="text-sm font-extrabold text-slate-900">Koneksi Backend Google Apps Script & Spreadsheets</h4>
-                  <p class="text-xs text-slate-600 mt-0.5">Cukup input <strong>1 kali</strong> di sini. Saat deploy ulang GAS, pilih <em>Kelola Deployment &gt; Edit &gt; Versi Baru</em> agar URL tetap sama.</p>
-                </div>
-                <span id="gas-status-pill" class="px-2.5 py-1 rounded-full ${currentGasUrl ? "bg-emerald-200" : "bg-yellow-200"} border border-slate-900 text-[10px] font-extrabold shrink-0">
-                  ${currentGasUrl ? "Terhubung" : "Mode Lokal"}
-                </span>
-              </div>
+            <form onsubmit="submitPengaturanSekolah(event)" class="nb-card p-5 space-y-4 max-w-xl">
+              <h4 class="text-sm font-extrabold text-slate-900">Identitas & Parameter Sekolah</h4>
               <div>
-                <label class="text-xs font-extrabold text-slate-900">URL Web App Google Apps Script (.../exec)</label>
-                <input type="url" id="cfg-gas-url" value="${esc(currentGasUrl)}" placeholder="https://script.google.com/macros/s/AKfycb.../exec"
-                  class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-mono placeholder:text-slate-400" />
+                <label class="text-xs font-extrabold text-slate-900">Nama Sekolah</label>
+                <input type="text" id="cfg-sekolah" value="${esc(cfg.NAMA_SEKOLAH || "")}" class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold" />
               </div>
-              <div class="flex flex-wrap items-center gap-2">
-                <button type="button" onclick="saveAndTestGasConnection()" class="nb-btn-press btn-brand-solid px-4 py-2 rounded-xl text-xs font-extrabold">Simpan &amp; Uji Koneksi</button>
-                <button type="button" onclick="copyShareableLinkWithApi()" class="btn-secondary-surface px-3.5 py-2 rounded-xl text-xs font-extrabold">Salin Link Siap Pakai (Auto-Konek HP)</button>
-              </div>
-            </div>
-
-            <form onsubmit="submitPengaturanSekolah(event)" class="nb-card p-5 space-y-4">
-              <h4 class="text-sm font-extrabold text-slate-900">Identitas &amp; Parameter Sekolah</h4>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <div>
-                  <label class="text-xs font-extrabold text-slate-900">Nama Sekolah</label>
-                  <input type="text" id="cfg-nama" value="${esc(cfg.NAMA_SEKOLAH || "")}" class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold" />
-                </div>
+              <div class="grid grid-cols-2 gap-3">
                 <div>
                   <label class="text-xs font-extrabold text-slate-900">Tahun Ajaran</label>
                   <input type="text" id="cfg-ta" value="${esc(cfg.TAHUN_AJARAN || "")}" class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold" />
                 </div>
                 <div>
-                  <label class="text-xs font-extrabold text-slate-900">Kepala Sekolah</label>
-                  <input type="text" id="cfg-kepsek" value="${esc(cfg.KEPALA_SEKOLAH || "")}" class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold" />
-                </div>
-                <div>
-                  <label class="text-xs font-extrabold text-slate-900">Ambang Poin Pembinaan BK</label>
-                  <input type="number" id="cfg-ambang" value="${esc(cfg.AMBANG_POIN || "25")}" class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-bold" />
+                  <label class="text-xs font-extrabold text-slate-900">Semester</label>
+                  <input type="text" id="cfg-sem" value="${esc(cfg.SEMESTER || "")}" class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold" />
                 </div>
               </div>
-              <button type="submit" class="nb-btn-press btn-brand-solid px-5 py-2.5 rounded-xl text-xs font-extrabold">Simpan Profil Sekolah</button>
+              <div>
+                <label class="text-xs font-extrabold text-slate-900">Nama Kepala Sekolah</label>
+                <input type="text" id="cfg-kepsek" value="${esc(cfg.KEPALA_SEKOLAH || "")}" class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold" />
+              </div>
+              <button type="submit" class="nb-btn-press btn-brand-solid px-4 py-2.5 rounded-xl text-xs font-extrabold">Simpan Pengaturan Sekolah</button>
             </form>
+
+            <!-- Koneksi Backend Google Apps Script (Deployment Vercel) -->
+            <div class="nb-card p-5 space-y-3.5 max-w-xl">
+              <div class="flex items-center justify-between gap-2">
+                <h4 class="text-sm font-extrabold text-slate-900">Koneksi Backend Google Apps Script</h4>
+                <span class="px-2.5 py-0.5 rounded-full ${currentGasUrl ? "bg-emerald-200" : "bg-yellow-200"} border border-slate-900 text-[10px] font-extrabold">
+                  ${currentGasUrl ? "Cloud GAS Terpasang" : "Mode Offline / Demo"}
+                </span>
+              </div>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Untuk deployment di <strong>Vercel</strong>, tempel URL Web App Google Apps Script (<code class="px-1 py-0.5 bg-slate-100 rounded text-[11px]">https://script.google.com/macros/s/.../exec</code>) di bawah ini agar data tersimpan ke Google Sheets.
+              </p>
+              <div>
+                <label class="text-xs font-extrabold text-slate-900">URL Web App Google Apps Script</label>
+                <input type="url" id="cfg-gas-url" value="${esc(currentGasUrl)}" placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+                  class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-mono placeholder:text-slate-400" />
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="saveGasConnectionUrl()" class="nb-btn-press btn-brand-solid px-4 py-2 rounded-xl text-xs font-extrabold">Simpan URL Backend</button>
+                <button type="button" onclick="testGasConnection()" class="btn-secondary-surface px-4 py-2 rounded-xl text-xs font-extrabold">Uji Koneksi API</button>
+              </div>
+            </div>
           </div>
         `;
       } else {
         actWrap.innerHTML = "";
-        wrap.innerHTML = `<div class="unified-list-card">${(appState.data.auditLog || []).map(log => `
-          <div class="unified-list-row p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-2.5">
-            <div class="min-w-0 flex-1 space-y-1">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <span class="px-2 py-0.5 rounded-md bg-yellow-200 border border-slate-900 text-[10px] font-extrabold text-slate-900">${esc(log.modul)}</span>
-                <span class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-900 text-[10px] font-extrabold text-slate-800">${esc(log.aksi)}</span>
-                <span class="text-[11px] font-bold text-purple-700">@${esc(log.username)}</span>
+        wrap.innerHTML = `<div class="unified-list-card">${(d.auditLog || []).map((a, idx) => `
+          <div class="unified-list-row p-4 flex items-start justify-between gap-3">
+            <div class="flex items-start gap-2.5 min-w-0 flex-1">
+              <span class="w-6 h-6 rounded-lg bg-yellow-100 border border-slate-900 text-[11px] font-extrabold text-slate-900 flex items-center justify-center shrink-0 mt-0.5 tabular-nums">${idx + 1}</span>
+              <div class="min-w-0 flex-1 space-y-1">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-md bg-slate-900 text-white text-[10px] font-extrabold">${esc(a.modul)}</span>
+                  <span class="text-[11px] font-extrabold text-slate-800">${esc(a.username)} (${esc(a.role)})</span>
+                  <span class="text-[11px] text-slate-500">${esc(a.timestamp)}</span>
+                </div>
+                <p class="text-xs text-slate-800 break-words leading-relaxed">${esc(a.detail)}</p>
               </div>
-              <p class="text-xs font-semibold text-slate-800 leading-relaxed break-words whitespace-normal">${esc(log.detail)}</p>
             </div>
-            <div class="text-[11px] font-bold text-slate-500 tabular-nums shrink-0 sm:text-right">
-              ${esc(log.timestamp)}
-            </div>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-200 border border-slate-900 text-[10px] font-extrabold shrink-0">${esc(a.aksi)}</span>
           </div>
         `).join("")}</div>`;
       }
     }
 
-    function submitPengaturanSekolah(e) {
-      e.preventDefault();
-      appState.data.pengaturan.NAMA_SEKOLAH = document.getElementById("cfg-nama").value;
-      appState.data.pengaturan.TAHUN_AJARAN = document.getElementById("cfg-ta").value;
-      appState.data.pengaturan.KEPALA_SEKOLAH = document.getElementById("cfg-kepsek").value;
-      appState.data.pengaturan.AMBANG_POIN = document.getElementById("cfg-ambang").value;
-      recordLocalAudit("PENGATURAN", "UPDATE", "SEKOLAH", "Memperbarui profil pengaturan sekolah");
-      saveCachedData();
-      showToast("Pengaturan sekolah disimpan!");
-    }
-
-    async function saveAndTestGasConnection() {
-      const inp = document.getElementById("cfg-gas-url");
-      const rawUrl = inp ? inp.value.trim() : "";
-      if (!rawUrl) {
-        API_CONFIG.setUrl("");
-        renderSistemTab();
-        showToast("URL dihapus, beralih ke penyimpanan lokal.");
-        return;
-      }
-      if (!rawUrl.startsWith("https://script.google.com/")) {
-        showToast("Pastikan URL diawali https://script.google.com/...");
-        return;
-      }
-      API_CONFIG.setUrl(rawUrl);
-      const pill = document.getElementById("gas-status-pill");
-      if (pill) pill.textContent = "Menguji...";
-      try {
-        const res = await fetch(rawUrl + (rawUrl.includes("?") ? "&" : "?") + "ping=1");
-        const json = await res.json();
-        if (json && json.status === "success") {
-          if (pill) {
-            pill.className = "px-2.5 py-1 rounded-full bg-emerald-200 border border-slate-900 text-[10px] font-extrabold shrink-0";
-            pill.textContent = "Aktif & Terhubung";
-          }
-          showToast("Koneksi Google Sheets berhasil & tersimpan permanen!");
-        } else {
-          showToast("URL tersimpan, namun respons server belum sesuai.");
-        }
-      } catch (err) {
-        if (pill) {
-          pill.className = "px-2.5 py-1 rounded-full bg-yellow-200 border border-slate-900 text-[10px] font-extrabold shrink-0";
-          pill.textContent = "Tersimpan";
-        }
-        showToast("URL Web App berhasil disimpan permanen di perangkat ini.");
-      }
-    }
-
-    function copyShareableLinkWithApi() {
-      const gasUrl = API_CONFIG.getUrl();
-      if (!gasUrl) {
-        showToast("Isi dan simpan URL Web App terlebih dahulu.");
-        return;
-      }
-      const baseUrl = window.location.origin + window.location.pathname;
-      const shareUrl = `${baseUrl}?api=${encodeURIComponent(gasUrl)}`;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(shareUrl).then(() => {
-          showToast("Tautan otomatis-terhubung disalin! Bagikan ke HP/laptop lain.");
-        });
-      } else {
-        showToast("Tautan siap pakai: " + shareUrl);
-      }
-    }
-
     function submitDataPengguna(e) {
       e.preventDefault();
-      const username = document.getElementById("musr-username").value.trim().toLowerCase();
-      const pin = document.getElementById("musr-pin").value.trim();
+      const username = document.getElementById("musr-username").value.trim();
       const nama = document.getElementById("musr-nama").value.trim();
       const refId = document.getElementById("musr-refid").value.trim();
       const status = document.getElementById("musr-status").value;
       const checkedRoles = Array.from(document.querySelectorAll("input[name='musr-role']:checked")).map(cb => cb.value);
       const rolesStr = checkedRoles.length ? checkedRoles.join(",") : "GURU";
 
-      const existing = (appState.data.pengguna || []).find(u => String(u.username).toLowerCase() === username);
+      const existing = (appState.data.pengguna || []).find(u => u.username.toLowerCase() === username.toLowerCase());
       if (existing) {
         existing.nama = nama;
         existing.roles = rolesStr;
@@ -3938,54 +3879,94 @@
       } else {
         appState.data.pengguna.push({
           id: genId("USR"),
-          username: username,
-          nama: nama,
+          username,
+          nama,
           roles: rolesStr,
-          refId: refId,
+          refId,
           kelasBinaan: "",
-          status: status,
+          status,
           lastLogin: "-"
         });
       }
-      recordLocalAudit("PENGGUNA", "UPSERT", username, `Kelola akun ${nama} (${rolesStr})`);
       saveCachedData();
       closeModal("modal-user-form");
       renderAll();
-      showToast("Akun pengguna berhasil disimpan!");
+      showToast("Akun pengguna disimpan!");
+    }
+
+    function submitPengaturanSekolah(e) {
+      e.preventDefault();
+      appState.data.pengaturan.NAMA_SEKOLAH = document.getElementById("cfg-sekolah").value.trim();
+      appState.data.pengaturan.TAHUN_AJARAN = document.getElementById("cfg-ta").value.trim();
+      appState.data.pengaturan.SEMESTER = document.getElementById("cfg-sem").value.trim();
+      appState.data.pengaturan.KEPALA_SEKOLAH = document.getElementById("cfg-kepsek").value.trim();
+      saveCachedData();
+      renderAll();
+      showToast("Pengaturan sekolah disimpan!");
+    }
+
+    function saveGasConnectionUrl() {
+      const inp = document.getElementById("cfg-gas-url");
+      if (!inp) return;
+      const val = inp.value.trim();
+      if (val && !val.startsWith("https://")) {
+        showToast("URL Web App harus diawali https://");
+        return;
+      }
+      API_CONFIG.setUrl(val);
+      recordLocalAudit("SISTEM", "CONFIG_API", "GAS_URL", val ? "Menyimpan endpoint Google Apps Script" : "Mengosongkan endpoint Google Apps Script");
+      saveCachedData();
+      renderSistemTab();
+      showToast(val ? "URL Backend Google Apps Script tersimpan!" : "URL Backend dikosongkan (Mode Offline).");
+    }
+
+    async function testGasConnection() {
+      const url = (document.getElementById("cfg-gas-url")?.value || API_CONFIG.getUrl()).trim();
+      if (!url) {
+        showToast("Masukkan URL Web App Google Apps Script terlebih dahulu.");
+        return;
+      }
+      showToast("Menguji koneksi ke Google Apps Script...");
+      try {
+        const res = await fetch(url, { method: "GET" });
+        const json = await res.json();
+        if (json && json.status === "ok") {
+          API_CONFIG.setUrl(url);
+          renderSistemTab();
+          showToast("Terhubung! Backend GAS aktif (" + (json.app || "SiMonitoring") + ")");
+        } else {
+          showToast("Respons diterima namun format tidak sesuai. Pastikan akses Web App = Anyone.");
+        }
+      } catch (err) {
+        showToast("Gagal terhubung ke GAS. Periksa URL /exec dan izin deployment.");
+      }
     }
 
     function submitGantiPin(e) {
       e.preventDefault();
       closeModal("modal-ganti-pin");
-      document.getElementById("pin-lama").value = "";
-      document.getElementById("pin-baru").value = "";
       showToast("PIN keamanan berhasil diperbarui!");
     }
 
-    /* ==================== FOTO PROFIL / AVATAR MANDIRI ==================== */
     function getAvatarStorageKey() {
-      const uname = appState.session ? appState.session.username : "guest";
+      const uname = appState.session ? appState.session.username : "default";
       return "SIMONITORING_AVATAR_" + uname;
     }
 
     function applyUserAvatarDisplay() {
-      let savedUrl = "";
-      try {
-        savedUrl = localStorage.getItem(getAvatarStorageKey()) || "";
-      } catch (e) {}
-
+      let dataUrl = "";
+      try { dataUrl = localStorage.getItem(getAvatarStorageKey()) || ""; } catch (e) {}
       const pairs = [
         { img: "header-avatar-img", init: "header-avatar-initials" },
         { img: "dropdown-avatar-img", init: "dropdown-avatar-initials" },
         { img: "modal-avatar-preview", init: "modal-avatar-initials" }
       ];
-
       pairs.forEach(p => {
         const imgEl = document.getElementById(p.img);
         const initEl = document.getElementById(p.init);
         if (!imgEl || !initEl) return;
-        if (savedUrl) {
-          imgEl.src = savedUrl;
+        if (dataUrl) {
+          imgEl.src = dataUrl;
           imgEl.classList.remove("hidden");
           initEl.classList.add("hidden");
         } else {
@@ -3996,8 +3977,8 @@
       });
     }
 
-    function handleAvatarFileChange(event) {
-      const file = event.target.files && event.target.files[0];
+    function handleAvatarFileChange(e) {
+      const file = e.target.files && e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = function(evt) {
@@ -4012,10 +3993,8 @@
           const sx = (img.width - minSide) / 2;
           const sy = (img.height - minSide) / 2;
           ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-          const compressedDataUrl = canvas.toDataURL("image/jpeg", 0.82);
-          try {
-            localStorage.setItem(getAvatarStorageKey(), compressedDataUrl);
-          } catch (e) {}
+          const compressed = canvas.toDataURL("image/jpeg", 0.82);
+          try { localStorage.setItem(getAvatarStorageKey(), compressed); } catch (err) {}
           applyUserAvatarDisplay();
           showToast("Foto profil berhasil diperbarui!");
         };
@@ -4025,26 +4004,24 @@
     }
 
     function resetUserAvatar() {
-      try {
-        localStorage.removeItem(getAvatarStorageKey());
-      } catch (e) {}
-      const input = document.getElementById("avatar-file-input");
-      if (input) input.value = "";
+      try { localStorage.removeItem(getAvatarStorageKey()); } catch (e) {}
       applyUserAvatarDisplay();
-      showToast("Avatar dikembalikan ke huruf inisial.");
+      showToast("Foto profil dikembalikan ke inisial.");
     }
 
     function openNotifModal() {
+      const roleText = appState.session ? (ROLE_LABELS[appState.session.activeRole] || appState.session.activeRole) : "Semua";
+      document.getElementById("notif-role-subtitle").textContent = "Saluran Aktif: " + roleText;
       const list = appState.data.notifikasi || [];
       document.getElementById("notif-modal-list").innerHTML = list.length ? list.map(n => `
         <div class="p-3.5 rounded-2xl ${n.statusBaca === "Sudah Dibaca" ? "bg-slate-50" : "bg-yellow-50"} border border-slate-900 space-y-1">
           <div class="flex items-center justify-between gap-2">
-            <p class="text-xs font-extrabold text-slate-900 break-words">${esc(n.judul)}</p>
-            <span class="text-[10px] font-semibold text-slate-500 shrink-0">${esc(n.tanggal)}</span>
+            <p class="text-xs font-extrabold text-slate-900">${esc(n.judul)}</p>
+            <span class="text-[10px] font-semibold text-slate-500">${esc(n.tanggal)}</span>
           </div>
           <p class="text-xs text-slate-700 break-words">${esc(n.pesan)}</p>
         </div>
-      `).join("") : `<p class="text-xs text-slate-500 text-center py-4">Tidak ada notifikasi baru.</p>`;
+      `).join("") : `<p class="text-xs text-slate-500 text-center py-4">Tidak ada notifikasi.</p>`;
       openModal("modal-notif");
     }
 
@@ -4056,15 +4033,11 @@
       showToast("Semua notifikasi ditandai dibaca.");
     }
 
-    /* ==================== BOOTSTRAP ON LOAD ==================== */
-    window.addEventListener("DOMContentLoaded", () => {
+    /* ==================== INISIALISASI SAAT HALAMAN DIMUAT ==================== */
+    document.addEventListener("DOMContentLoaded", () => {
       loadCachedData();
       updateHeaderDateTime();
-      setInterval(updateHeaderDateTime, 30000);
-      window.addEventListener("resize", () => {
-        updateHeaderDateTime();
-        if (appState.session) syncRoleUI();
-      });
+      setInterval(updateHeaderDateTime, 15000);
 
       const saved = loadSavedSession();
       if (saved && saved.session) {
@@ -4075,6 +4048,11 @@
         appState.masterSubtab = saved.masterSubtab || "siswa";
         appState.sistemSubtab = saved.sistemSubtab || "pengguna";
 
+        document.getElementById("view-welcome").classList.add("hidden", "screen-hidden");
+        document.getElementById("view-login").classList.add("hidden", "screen-hidden");
+        const appView = document.getElementById("view-app");
+        appView.classList.remove("hidden", "screen-hidden");
+
         populateSelectOptions();
         syncRoleUI();
         setMonitoringSubtab(appState.monitoringSubtab);
@@ -4082,11 +4060,6 @@
         setMasterSubtab(appState.masterSubtab);
         setSistemSubtab(appState.sistemSubtab);
         switchTab(appState.activeTab);
-
-        document.getElementById("view-welcome").classList.add("hidden", "screen-hidden");
-        document.getElementById("view-login").classList.add("hidden", "screen-hidden");
-        const appView = document.getElementById("view-app");
-        appView.classList.remove("hidden", "screen-hidden");
       }
 
       if (typeof lucide !== "undefined" && lucide.createIcons) lucide.createIcons();
