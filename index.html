@@ -8,6 +8,10 @@
   <meta name="theme-color" content="#FFFDF7" />
   <title>SiMonitoring - SMA Terpadu Al-Mu'min</title>
 
+  <!-- Favicon & App Touch Icon Khas SiMonitoring -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='16' fill='%23FACC15' stroke='%230F172A' stroke-width='4'/%3E%3Cpath d='M32 12L49 19V32C49 43 41.5 50.5 32 54C22.5 50.5 15 43 15 32V19L32 12Z' fill='%23FFFFFF' stroke='%230F172A' stroke-width='3.2' stroke-linejoin='round'/%3E%3Cpath d='M22 36V25L32 33L42 23V36' fill='none' stroke='%230F172A' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='42' cy='23' r='3.5' fill='%237C3AED' stroke='%230F172A' stroke-width='2'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23FACC15'/%3E%3Cpath d='M32 12L49 19V32C49 43 41.5 50.5 32 54C22.5 50.5 15 43 15 32V19L32 12Z' fill='%23FFFFFF' stroke='%230F172A' stroke-width='3.2' stroke-linejoin='round'/%3E%3Cpath d='M22 36V25L32 33L42 23V36' fill='none' stroke='%230F172A' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='42' cy='23' r='3.5' fill='%237C3AED' stroke='%230F172A' stroke-width='2'/%3E%3C/svg%3E" />
+
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -374,8 +378,13 @@
 
     <!-- Tengah: Logo + Nama Aplikasi + Tombol Kedip -->
     <div class="relative z-10 flex flex-col items-center text-center space-y-5 my-auto max-w-xs sm:max-w-sm">
-      <div class="w-20 h-20 sm:w-22 sm:h-22 rounded-3xl card-yellow flex items-center justify-center animate-float-slow">
-        <i data-lucide="graduation-cap" class="w-10 h-10 sm:w-11 sm:h-11 text-slate-900"></i>
+      <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl card-yellow flex items-center justify-center animate-float-slow p-2.5">
+        <svg viewBox="0 0 64 64" class="w-full h-full" aria-label="Logo SiMonitoring">
+          <path d="M32 7L52 15.5V31C52 44.2 43.2 53.4 32 57.5C20.8 53.4 12 44.2 12 31V15.5L32 7Z" fill="#FFFFFF" stroke="#0F172A" stroke-width="3.2" stroke-linejoin="round" />
+          <path d="M20.5 38.5V25.5L32 34.5L43.5 23V38.5" fill="none" stroke="#0F172A" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="43.5" cy="23" r="4" fill="#7C3AED" stroke="#0F172A" stroke-width="2.2" />
+          <circle cx="20.5" cy="38.5" r="2.8" fill="#34D399" stroke="#0F172A" stroke-width="1.8" />
+        </svg>
       </div>
 
       <div class="space-y-1.5">
@@ -414,8 +423,13 @@
       <div class="w-full nb-modal p-6 sm:p-8 space-y-4">
         <!-- Logo & Nama Sekolah Terpusat dan Mencolok -->
         <div class="flex flex-col items-center text-center space-y-2.5 pt-0.5">
-          <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl card-yellow flex items-center justify-center">
-            <i data-lucide="graduation-cap" class="w-7 h-7 sm:w-8 sm:h-8 text-slate-900"></i>
+          <div class="w-16 h-16 sm:w-18 sm:h-18 rounded-2xl card-yellow flex items-center justify-center p-2">
+            <svg viewBox="0 0 64 64" class="w-full h-full" aria-label="Logo SiMonitoring">
+              <path d="M32 7L52 15.5V31C52 44.2 43.2 53.4 32 57.5C20.8 53.4 12 44.2 12 31V15.5L32 7Z" fill="#FFFFFF" stroke="#0F172A" stroke-width="3.2" stroke-linejoin="round" />
+              <path d="M20.5 38.5V25.5L32 34.5L43.5 23V38.5" fill="none" stroke="#0F172A" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="43.5" cy="23" r="4" fill="#7C3AED" stroke="#0F172A" stroke-width="2.2" />
+              <circle cx="20.5" cy="38.5" r="2.8" fill="#34D399" stroke="#0F172A" stroke-width="1.8" />
+            </svg>
           </div>
           <div class="space-y-0.5">
             <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 leading-tight">
@@ -478,8 +492,12 @@
     <!-- SIDEBAR DESKTOP (CLEAN & RINGAN) -->
     <aside id="desktop-sidebar" class="hidden lg:flex flex-col fixed inset-y-0 left-0 w-72 bg-white border-r border-slate-200/90 z-30 transition-transform duration-200">
       <div class="h-16 px-6 flex items-center gap-3 border-b border-slate-200/80">
-        <div class="w-9 h-9 rounded-xl card-yellow flex items-center justify-center shrink-0">
-          <i data-lucide="graduation-cap" class="w-5 h-5 text-slate-900"></i>
+        <div class="w-9 h-9 rounded-xl card-yellow flex items-center justify-center shrink-0 p-1">
+          <svg viewBox="0 0 64 64" class="w-full h-full" aria-hidden="true">
+            <path d="M32 7L52 15.5V31C52 44.2 43.2 53.4 32 57.5C20.8 53.4 12 44.2 12 31V15.5L32 7Z" fill="#FFFFFF" stroke="#0F172A" stroke-width="3.4" stroke-linejoin="round" />
+            <path d="M20.5 38.5V25.5L32 34.5L43.5 23V38.5" fill="none" stroke="#0F172A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="43.5" cy="23" r="4.2" fill="#7C3AED" stroke="#0F172A" stroke-width="2.2" />
+          </svg>
         </div>
         <div class="min-w-0">
           <p class="text-sm font-extrabold text-slate-900 truncate">SiMonitoring</p>
@@ -542,8 +560,12 @@
               class="hidden lg:flex w-10 h-10 rounded-xl bg-white border border-slate-200 items-center justify-center text-slate-800 hover:bg-slate-100 transition shrink-0">
               <i data-lucide="menu" class="w-5 h-5"></i>
             </button>
-            <div class="lg:hidden w-8 h-8 rounded-xl card-yellow flex items-center justify-center shrink-0">
-              <i data-lucide="graduation-cap" class="w-4 h-4 text-slate-900"></i>
+            <div class="lg:hidden w-8 h-8 rounded-xl card-yellow flex items-center justify-center shrink-0 p-1">
+              <svg viewBox="0 0 64 64" class="w-full h-full" aria-hidden="true">
+                <path d="M32 7L52 15.5V31C52 44.2 43.2 53.4 32 57.5C20.8 53.4 12 44.2 12 31V15.5L32 7Z" fill="#FFFFFF" stroke="#0F172A" stroke-width="3.5" stroke-linejoin="round" />
+                <path d="M20.5 38.5V25.5L32 34.5L43.5 23V38.5" fill="none" stroke="#0F172A" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="43.5" cy="23" r="4.4" fill="#7C3AED" stroke="#0F172A" stroke-width="2.2" />
+              </svg>
             </div>
             <div class="min-w-0">
               <h2 class="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight truncate">
