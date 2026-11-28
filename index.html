@@ -1652,7 +1652,8 @@
     const STORAGE_KEYS = {
       DATA: "SIMONITORING_DATA_V3",
       SESSION: "SIMONITORING_SESSION_V3",
-      GAS_URL: "SIMONITORING_GAS_URL_V1"
+      GAS_URL: "SIMONITORING_GAS_URL_V1",
+      SYNC_QUEUE: "SIMONITORING_SYNC_QUEUE_V1"
     };
 
     const API_CONFIG = {
@@ -2147,6 +2148,92 @@
       } catch (e) {}
     }
 
+    /* ==================== ANTREAN SINKRONISASI LOKAL -> CLOUD (OPTIMISTIC UI) ==================== */
+    let syncQueue = [];
+    let isProcessingSyncQueue = false;
+    let isFetchingBootstrap = false;
+
+    function loadSyncQueue() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.SYNC_QUEUE);
+        syncQueue = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(syncQueue)) syncQueue = [];
+      } catch (e) {
+        syncQueue = [];
+      }
+    }
+
+    function saveSyncQueue() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.SYNC_QUEUE, JSON.stringify(syncQueue));
+      } catch (e) {}
+    }
+
+    function hasOpenModal() {
+      return Array.from(document.querySelectorAll("[id^='modal-']")).some(el => !el.classList.contains("hidden"));
+    }
+
+    function enqueueSyncTask(task) {
+      // Hapus tugas lama dengan sheetName dan keyValue yang sama agar selalu mengirim versi terbaru
+      if (task.keyValue) {
+        syncQueue = syncQueue.filter(item => !(item.sheetName === task.sheetName && item.keyValue === task.keyValue));
+      }
+      syncQueue.push({
+        id: genId("Q"),
+        type: task.type, // 'upsert' | 'delete' | 'settings'
+        sheetName: task.sheetName || "",
+        keyValue: String(task.keyValue || ""),
+        rowData: task.rowData || null,
+        settings: task.settings || null,
+        createdAt: Date.now()
+      });
+      saveSyncQueue();
+      processSyncQueue();
+    }
+
+    async function processSyncQueue() {
+      if (isProcessingSyncQueue || !syncQueue.length || !API_CONFIG.getUrl()) return;
+      isProcessingSyncQueue = true;
+      const iconEl = document.getElementById("icon-sync-cloud");
+      if (iconEl) iconEl.classList.add("animate-spin");
+
+      try {
+        while (syncQueue.length > 0) {
+          const currentTask = syncQueue[0];
+          let res = null;
+          if (currentTask.type === "upsert") {
+            res = await callGasApi("upsertEntity", {
+              sheetName: currentTask.sheetName,
+              keyValue: currentTask.keyValue,
+              rowData: currentTask.rowData
+            }, true);
+          } else if (currentTask.type === "delete") {
+            res = await callGasApi("deleteEntity", {
+              sheetName: currentTask.sheetName,
+              keyValue: currentTask.keyValue
+            }, true);
+          } else if (currentTask.type === "settings") {
+            res = await callGasApi("saveSettings", {
+              settings: currentTask.settings
+            }, true);
+          }
+
+          if (res && res.status === "ok") {
+            syncQueue.shift();
+            saveSyncQueue();
+          } else {
+            // Hentikan sementara jika server sibuk/offline, antrean tetap aman di localStorage
+            break;
+          }
+        }
+      } catch (e) {
+        // Data tetap aman tersimpan di aplikasi dan antrean akan dicoba ulang otomatis
+      } finally {
+        isProcessingSyncQueue = false;
+        if (iconEl && !isFetchingBootstrap) iconEl.classList.remove("animate-spin");
+      }
+    }
+
     function loadSavedSession() {
       try {
         const raw = localStorage.getItem(STORAGE_KEYS.SESSION);
@@ -2338,11 +2425,26 @@
 
     async function syncFromGasBackend(silent = true) {
       const url = API_CONFIG.getUrl();
-      if (!url || !appState.session) return;
+      if (!url || !appState.session || isFetchingBootstrap) return;
+
+      // Jangan menimpa data lokal jika masih ada antrean kirim yang belum selesai atau pengguna sedang mengisi form modal
+      if (syncQueue.length > 0 || isProcessingSyncQueue) {
+        await processSyncQueue();
+        if (syncQueue.length > 0) return;
+      }
+      if (silent && hasOpenModal()) {
+        return;
+      }
+
+      isFetchingBootstrap = true;
       const iconEl = document.getElementById("icon-sync-cloud");
       if (iconEl) iconEl.classList.add("animate-spin");
       try {
         const res = await callGasApi("getBootstrapData", {}, true);
+        // Pastikan selama proses fetch berlangsung tidak ada input baru yang masuk ke antrean atau modal yang dibuka
+        if (syncQueue.length > 0 || (silent && hasOpenModal())) {
+          return;
+        }
         if (res && res.status === "ok" && res.data) {
           const fallbackAdmin = appState.data.pengguna || [];
           appState.data = Object.assign({}, appState.data, res.data);
@@ -2350,40 +2452,51 @@
             appState.data.pengguna = fallbackAdmin;
           }
           saveCachedData();
-          populateSelectOptions();
-          renderAll();
+          if (!hasOpenModal()) {
+            populateSelectOptions();
+            renderAll();
+          }
           if (!silent) showToast("Data berhasil disinkronkan dari Google Sheets!");
         }
       } catch (e) {
         if (!silent) showToast("Gagal mengambil pembaruan dari Google Sheets.");
       } finally {
-        if (iconEl) iconEl.classList.remove("animate-spin");
+        isFetchingBootstrap = false;
+        if (iconEl && !isProcessingSyncQueue) iconEl.classList.remove("animate-spin");
       }
     }
 
     function manualSyncFromCloud() {
-      syncFromGasBackend(false);
+      processSyncQueue().then(() => syncFromGasBackend(false));
     }
 
-    async function syncUpsertGas(sheetName, keyValue, rowData) {
+    function syncUpsertGas(sheetName, keyValue, rowData) {
       if (!API_CONFIG.getUrl()) return;
-      try {
-        await callGasApi("upsertEntity", { sheetName, keyValue: String(keyValue), rowData }, true);
-      } catch (e) {}
+      enqueueSyncTask({
+        type: "upsert",
+        sheetName: sheetName,
+        keyValue: String(keyValue),
+        rowData: rowData
+      });
     }
 
-    async function syncDeleteGas(sheetName, keyValue) {
+    function syncDeleteGas(sheetName, keyValue) {
       if (!API_CONFIG.getUrl()) return;
-      try {
-        await callGasApi("deleteEntity", { sheetName, keyValue: String(keyValue) }, true);
-      } catch (e) {}
+      enqueueSyncTask({
+        type: "delete",
+        sheetName: sheetName,
+        keyValue: String(keyValue)
+      });
     }
 
-    async function syncSettingsGas(settingsObj) {
+    function syncSettingsGas(settingsObj) {
       if (!API_CONFIG.getUrl()) return;
-      try {
-        await callGasApi("saveSettings", { settings: settingsObj }, true);
-      } catch (e) {}
+      enqueueSyncTask({
+        type: "settings",
+        sheetName: "Pengaturan",
+        keyValue: "PENGATURAN",
+        settings: settingsObj
+      });
     }
 
     async function authenticateUser(username, pin) {
@@ -3729,10 +3842,10 @@
         mobileCards = pageItems.map((k, i) => `
           <div class="unified-list-row p-4 flex items-start justify-between gap-2">
             <div class="flex items-start gap-2.5 min-w-0">
-              <span class="w-6 h-6 rounded-lg bg-yellow-100 border border-slate-900 text-[11px] font-extrabold text-slate-900 flex items-center justify-center shrink-0 mt-0.5 tabular-nums">${startIdx + i + 1}</span>
+              <span class="w-6 h-6 rounded-lg bg-purple-100 border border-slate-900 text-[11px] font-extrabold text-slate-900 flex items-center justify-center shrink-0 mt-0.5 tabular-nums">${startIdx + i + 1}</span>
               <div class="min-w-0">
                 <p class="text-xs font-extrabold text-slate-900">${esc(k.namaKelas)} <span class="text-slate-500 font-semibold">(Tingkat ${esc(k.tingkat)})</span></p>
-                <p class="text-[11px] text-slate-600 break-words">Wali: ${esc(k.waliNama)} • Kapasitas ${k.kapasitas}</p>
+                <p class="text-[11px] text-slate-600 break-words">Wali Kelas: ${esc(k.waliNama)} • Kapasitas ${k.kapasitas} siswa</p>
               </div>
             </div>
             <button type="button" onclick="deleteKelas('${esc(k.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-200 border border-slate-900 text-[11px] font-extrabold shrink-0">Hapus</button>
@@ -3745,7 +3858,8 @@
               <tr class="bg-yellow-100 border-b-[1.5px] border-slate-900 text-[11px] font-extrabold uppercase text-slate-900">
                 <th class="py-3 px-3.5 w-12 text-center">No</th>
                 <th class="py-3 px-3.5">Nama Kelas</th>
-                <th class="py-3 px-3.5">Tingkat / Program</th>
+                <th class="py-3 px-3.5">Tingkat</th>
+                <th class="py-3 px-3.5">Program</th>
                 <th class="py-3 px-3.5">Wali Kelas</th>
                 <th class="py-3 px-3.5 text-center">Kapasitas</th>
                 <th class="py-3 px-3.5 text-right">Aksi</th>
@@ -3756,8 +3870,9 @@
                 <tr class="unified-list-row text-xs">
                   <td class="py-3 px-3.5 text-center font-extrabold tabular-nums">${startIdx + i + 1}</td>
                   <td class="py-3 px-3.5 font-extrabold text-slate-900">${esc(k.namaKelas)}</td>
-                  <td class="py-3 px-3.5 font-semibold">${esc(k.tingkat)} • ${esc(k.program)}</td>
-                  <td class="py-3 px-3.5 text-slate-600">${esc(k.waliNama)}</td>
+                  <td class="py-3 px-3.5 font-bold">${esc(k.tingkat)}</td>
+                  <td class="py-3 px-3.5">${esc(k.program)}</td>
+                  <td class="py-3 px-3.5 text-slate-700">${esc(k.waliNama)}</td>
                   <td class="py-3 px-3.5 text-center font-bold">${k.kapasitas}</td>
                   <td class="py-3 px-3.5 text-right">
                     <button type="button" onclick="deleteKelas('${esc(k.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-200 border border-slate-900 text-[11px] font-extrabold">Hapus</button>
@@ -3771,13 +3886,13 @@
         mobileCards = pageItems.map((p, i) => `
           <div class="unified-list-row p-4 flex items-start justify-between gap-2">
             <div class="flex items-start gap-2.5 min-w-0">
-              <span class="w-6 h-6 rounded-lg bg-yellow-100 border border-slate-900 text-[11px] font-extrabold text-slate-900 flex items-center justify-center shrink-0 mt-0.5 tabular-nums">${startIdx + i + 1}</span>
+              <span class="w-6 h-6 rounded-lg bg-emerald-100 border border-slate-900 text-[11px] font-extrabold text-slate-900 flex items-center justify-center shrink-0 mt-0.5 tabular-nums">${startIdx + i + 1}</span>
               <div class="min-w-0">
                 <p class="text-xs font-extrabold text-slate-900">${esc(p.hari)} • ${esc(p.nama)}</p>
-                <p class="text-[11px] text-slate-600 break-words">${esc(p.shift)} • ${esc(p.keterangan)}</p>
+                <p class="text-[11px] font-semibold text-slate-600">${esc(p.shift)} • ${esc(p.keterangan)}</p>
               </div>
             </div>
-            <button type="button" onclick="deletePiket('${esc(p.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-200 border border-slate-900 text-[11px] font-extrabold shrink-0">Hapus</button>
+            <button type="button" onclick="deleteJadwalPiket('${esc(p.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-200 border border-slate-900 text-[11px] font-extrabold shrink-0">Hapus</button>
           </div>
         `).join("");
 
@@ -3787,9 +3902,9 @@
               <tr class="bg-yellow-100 border-b-[1.5px] border-slate-900 text-[11px] font-extrabold uppercase text-slate-900">
                 <th class="py-3 px-3.5 w-12 text-center">No</th>
                 <th class="py-3 px-3.5">Hari</th>
-                <th class="py-3 px-3.5">Guru Piket</th>
+                <th class="py-3 px-3.5">Nama Guru Piket</th>
                 <th class="py-3 px-3.5">Shift</th>
-                <th class="py-3 px-3.5">Keterangan</th>
+                <th class="py-3 px-3.5">Tugas</th>
                 <th class="py-3 px-3.5 text-right">Aksi</th>
               </tr>
             </thead>
@@ -3797,12 +3912,12 @@
               ${pageItems.map((p, i) => `
                 <tr class="unified-list-row text-xs">
                   <td class="py-3 px-3.5 text-center font-extrabold tabular-nums">${startIdx + i + 1}</td>
-                  <td class="py-3 px-3.5 font-extrabold text-slate-900">${esc(p.hari)}</td>
-                  <td class="py-3 px-3.5 font-bold">${esc(p.nama)}</td>
+                  <td class="py-3 px-3.5 font-extrabold">${esc(p.hari)}</td>
+                  <td class="py-3 px-3.5 font-extrabold text-slate-900">${esc(p.nama)}</td>
                   <td class="py-3 px-3.5 font-semibold">${esc(p.shift)}</td>
                   <td class="py-3 px-3.5 text-slate-600">${esc(p.keterangan)}</td>
                   <td class="py-3 px-3.5 text-right">
-                    <button type="button" onclick="deletePiket('${esc(p.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-200 border border-slate-900 text-[11px] font-extrabold">Hapus</button>
+                    <button type="button" onclick="deleteJadwalPiket('${esc(p.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-200 border border-slate-900 text-[11px] font-extrabold">Hapus</button>
                   </td>
                 </tr>
               `).join("")}
@@ -3811,46 +3926,18 @@
         `;
       }
 
-      const paginationBar = `
-        <div class="p-3.5 bg-slate-50 border-t border-slate-900/15 flex items-center justify-between gap-2 text-xs">
-          <span class="font-semibold text-slate-600">Menampilkan ${startIdx + 1}–${Math.min(startIdx + pageSize, source.length)} dari ${source.length}</span>
-          <div class="flex items-center gap-1.5">
-            <button type="button" ${masterPage <= 1 ? "disabled" : ""} onclick="masterPage--; renderMasterTab()" class="btn-secondary-surface px-2.5 py-1 rounded-lg text-[11px] font-extrabold disabled:opacity-40">Prev</button>
-            <span class="px-2 font-extrabold text-slate-900">${masterPage}/${totalPages}</span>
-            <button type="button" ${masterPage >= totalPages ? "disabled" : ""} onclick="masterPage++; renderMasterTab()" class="btn-secondary-surface px-2.5 py-1 rounded-lg text-[11px] font-extrabold disabled:opacity-40">Next</button>
-          </div>
-        </div>
-      `;
-
       wrap.innerHTML = `
         <div class="md:hidden">${mobileCards}</div>
         <div class="hidden md:block overflow-x-auto">${desktopTable}</div>
-        ${paginationBar}
+        <div class="px-4 py-3 bg-slate-50 border-t border-slate-900/15 flex items-center justify-between gap-2 text-xs">
+          <span class="font-bold text-slate-600">Menampilkan ${startIdx + 1}-${Math.min(startIdx + pageSize, source.length)} dari ${source.length}</span>
+          <div class="flex items-center gap-1.5">
+            <button type="button" ${masterPage <= 1 ? "disabled" : ""} onclick="masterPage--; renderMasterTab()" class="btn-secondary-surface px-2.5 py-1 rounded-lg font-extrabold disabled:opacity-40">Prev</button>
+            <span class="font-extrabold px-1.5">${masterPage}/${totalPages}</span>
+            <button type="button" ${masterPage >= totalPages ? "disabled" : ""} onclick="masterPage++; renderMasterTab()" class="btn-secondary-surface px-2.5 py-1 rounded-lg font-extrabold disabled:opacity-40">Next</button>
+          </div>
+        </div>
       `;
-    }
-
-    function deleteGuru(id) {
-      appState.data.guru = (appState.data.guru || []).filter(g => g.id !== id);
-      syncDeleteGas("Guru", id);
-      saveCachedData();
-      renderAll();
-      showToast("Data PTK dihapus dari Google Sheets.");
-    }
-
-    function deleteKelas(id) {
-      appState.data.kelas = (appState.data.kelas || []).filter(k => k.id !== id);
-      syncDeleteGas("Kelas", id);
-      saveCachedData();
-      renderAll();
-      showToast("Data kelas dihapus dari Google Sheets.");
-    }
-
-    function deletePiket(id) {
-      appState.data.jadwalPiket = (appState.data.jadwalPiket || []).filter(p => p.id !== id);
-      syncDeleteGas("JadwalPiket", id);
-      saveCachedData();
-      renderAll();
-      showToast("Jadwal piket dihapus dari Google Sheets.");
     }
 
     function submitDataSiswa(e) {
@@ -3862,93 +3949,128 @@
       const wali = document.getElementById("msw-wali").value.trim();
 
       let poinVal = 0;
-      const existing = (appState.data.siswa || []).find(s => s.nis === (oldNis || nis));
-      if (existing) {
-        if (oldNis && oldNis !== nis) syncDeleteGas("Siswa", oldNis);
-        existing.nis = nis;
-        existing.nama = nama;
-        existing.kelas = kelas;
-        existing.wali = wali;
-        poinVal = Number(existing.poin) || 0;
+      if (oldNis) {
+        const idx = appState.data.siswa.findIndex(s => s.nis === oldNis);
+        if (idx !== -1) {
+          poinVal = appState.data.siswa[idx].poin || 0;
+          appState.data.siswa[idx] = { nis, nama, kelas, wali, poin: poinVal };
+        }
+        if (oldNis !== nis) syncDeleteGas("Siswa", oldNis);
       } else {
-        appState.data.siswa.push({ nis, nama, kelas, wali, poin: 0 });
+        appState.data.siswa.unshift({ nis, nama, kelas, wali, poin: 0 });
       }
       syncUpsertGas("Siswa", nis, [nis, nama, kelas, wali, poinVal]);
       saveCachedData();
-      populateSelectOptions();
       closeModal("modal-siswa");
       renderAll();
       showToast("Data siswa tersimpan ke Google Sheets!");
     }
 
+    function deleteGuru(id) {
+      requestConfirm({
+        title: "Hapus Data PTK?",
+        message: "Data guru / tenaga kependidikan ini akan dihapus.",
+        danger: true,
+        onConfirm: () => {
+          appState.data.guru = (appState.data.guru || []).filter(g => g.id !== id);
+          syncDeleteGas("Guru", id);
+          saveCachedData();
+          renderAll();
+          showToast("Data PTK dihapus dari Google Sheets.");
+        }
+      });
+    }
+
     function submitDataGuru(e) {
       e.preventDefault();
-      const gItem = {
-        id: genId("PTK"),
+      const gr = {
+        id: genId("GR"),
         nip: document.getElementById("mgr-nip").value.trim(),
         nama: document.getElementById("mgr-nama").value.trim(),
         jenis: document.getElementById("mgr-jenis").value,
         jabatan: document.getElementById("mgr-jabatan").value.trim(),
-        noHp: document.getElementById("mgr-hp").value.trim() || "-",
-        status: "Aktif"
+        noHp: document.getElementById("mgr-hp").value.trim() || "-"
       };
-      appState.data.guru.push(gItem);
-      syncUpsertGas("Guru", gItem.id, [gItem.id, gItem.nip, gItem.nama, gItem.jenis, gItem.jabatan, gItem.noHp, gItem.status]);
+      appState.data.guru.unshift(gr);
+      syncUpsertGas("Guru", gr.id, [gr.id, gr.nip, gr.nama, gr.jenis, gr.jabatan, gr.noHp]);
       saveCachedData();
-      populateSelectOptions();
       closeModal("modal-guru");
       renderAll();
-      showToast("Data PTK tersimpan ke Google Sheets!");
+      showToast("Data Guru / PTK tersimpan ke Google Sheets!");
+    }
+
+    function deleteKelas(id) {
+      requestConfirm({
+        title: "Hapus Kelas?",
+        message: "Rombongan belajar ini akan dihapus dari daftar.",
+        danger: true,
+        onConfirm: () => {
+          appState.data.kelas = (appState.data.kelas || []).filter(k => k.id !== id);
+          syncDeleteGas("Kelas", id);
+          saveCachedData();
+          renderAll();
+          showToast("Kelas dihapus dari Google Sheets.");
+        }
+      });
     }
 
     function submitDataKelas(e) {
       e.preventDefault();
-      const kItem = {
+      const kls = {
         id: genId("KLS"),
         namaKelas: document.getElementById("mkls-nama").value.trim(),
         tingkat: document.getElementById("mkls-tingkat").value,
         program: document.getElementById("mkls-program").value.trim(),
         waliNip: "-",
         waliNama: document.getElementById("mkls-wali").value.trim(),
-        kapasitas: Number(document.getElementById("mkls-kapasitas").value) || 32,
-        tahunAjaran: "2026/2027"
+        kapasitas: Number(document.getElementById("mkls-kapasitas").value) || 32
       };
-      appState.data.kelas.push(kItem);
-      syncUpsertGas("Kelas", kItem.id, [kItem.id, kItem.namaKelas, kItem.tingkat, kItem.program, kItem.waliNip, kItem.waliNama, kItem.kapasitas, kItem.tahunAjaran]);
+      appState.data.kelas.unshift(kls);
+      syncUpsertGas("Kelas", kls.id, [kls.id, kls.namaKelas, kls.tingkat, kls.program, kls.waliNip, kls.waliNama, kls.kapasitas]);
       saveCachedData();
-      populateSelectOptions();
       closeModal("modal-kelas");
       renderAll();
-      showToast("Data kelas tersimpan ke Google Sheets!");
+      showToast("Rombongan belajar tersimpan ke Google Sheets!");
+    }
+
+    function deleteJadwalPiket(id) {
+      appState.data.jadwalPiket = (appState.data.jadwalPiket || []).filter(p => p.id !== id);
+      syncDeleteGas("JadwalPiket", id);
+      saveCachedData();
+      renderAll();
+      showToast("Jadwal piket dihapus dari Google Sheets.");
     }
 
     function submitJadwalPiket(e) {
       e.preventDefault();
       const nip = document.getElementById("pkt-guru").value;
       const guru = (appState.data.guru || []).find(g => g.nip === nip);
-      const pktItem = {
+      if (!guru) return;
+      const pkt = {
         id: genId("PKT"),
         hari: document.getElementById("pkt-hari").value,
-        nip: nip,
-        nama: guru ? guru.nama : nip,
-        shift: document.getElementById("pkt-shift").value,
-        keterangan: document.getElementById("pkt-ket").value
+        nip: guru.nip,
+        nama: guru.nama,
+        shift: document.getElementById("pkt-shift").value.trim(),
+        keterangan: document.getElementById("pkt-ket").value.trim()
       };
-      appState.data.jadwalPiket.push(pktItem);
-      syncUpsertGas("JadwalPiket", pktItem.id, [pktItem.id, pktItem.hari, pktItem.nip, pktItem.nama, pktItem.shift, pktItem.keterangan]);
+      appState.data.jadwalPiket.push(pkt);
+      syncUpsertGas("JadwalPiket", pkt.id, [pkt.id, pkt.hari, pkt.nip, pkt.nama, pkt.shift, pkt.keterangan]);
       saveCachedData();
       closeModal("modal-jadwal-piket");
       renderAll();
       showToast("Jadwal piket tersimpan ke Google Sheets!");
     }
 
-    /* ==================== IMPORT EXCEL (.XLSX / .XLS / COPY-PASTE KOLOM) ==================== */
+    /* ==================== IMPORT EXCEL (.XLSX) TANPA TANDA KOMA ==================== */
     function openImportModal() {
       const isGuru = appState.masterSubtab === "guru";
-      document.getElementById("import-modal-title").textContent = isGuru ? "Import Excel Data Guru & PTK" : "Import Excel Data Siswa";
+      document.getElementById("import-modal-title").textContent = isGuru
+        ? "Import Excel Data Guru & PTK"
+        : "Import Excel Data Siswa";
       document.getElementById("import-modal-format").textContent = isGuru
-        ? "Kolom Excel: No | NIP | Nama Lengkap | Jenis PTK | Jabatan/Mapel | No. HP"
-        : "Kolom Excel: No | NIS | Nama Lengkap | Kelas | Wali Kelas";
+        ? "Kolom Excel: NIP | Nama Lengkap | Jenis PTK | Jabatan | No. HP (Boleh diawali kolom No)"
+        : "Kolom Excel: NIS | Nama Lengkap | Kelas | Wali Kelas (Boleh diawali kolom No)";
       document.getElementById("import-raw-textarea").value = "";
       document.getElementById("import-file-input").value = "";
       parsedImportRows = [];
@@ -3957,27 +4079,25 @@
     }
 
     function downloadImportTemplate() {
-      const isGuru = appState.masterSubtab === "guru";
-      const aoa = isGuru
-        ? [
-            ["No", "NIP", "Nama Lengkap", "Jenis PTK", "Jabatan / Mapel", "No. HP"],
-            [1, "199001012015011001", "Ust. Ahmad Fauzan, S.Pd.", "Guru", "Guru Bahasa Arab", "081234567890"],
-            [2, "199205142018022002", "Ustadzah Fatimah Azzahra, S.Si.", "Guru", "Guru Kimia", "081234567891"]
-          ]
-        : [
-            ["No", "NIS", "Nama Lengkap", "Kelas", "Wali Kelas"],
-            [1, "20262001", "Ahmad Zaki Mubarok", "XII IPA 1", "Ust. Hendra Wijaya, S.Si."],
-            [2, "20262002", "Siti Khadijah Al-Kubra", "XI IPS 1", "Ustadzah Nurul Hidayah, M.Pd."]
-          ];
       if (typeof XLSX === "undefined") {
         showToast("Pustaka Excel sedang dimuat, silakan coba lagi.");
         return;
       }
+      const isGuru = appState.masterSubtab === "guru";
+      const rows = isGuru
+        ? [
+            ["No", "NIP", "Nama Lengkap", "Jenis PTK", "Jabatan", "No HP"],
+            [1, "198501012010011001", "Ahmad Sudirman S.Pd.", "Guru", "Guru Matematika", "081234567890"],
+            [2, "199005122015022002", "Rina Kartika M.Pd.", "Guru", "Guru Bahasa Indonesia", "081298765432"]
+          ]
+        : [
+            ["No", "NIS", "Nama Lengkap", "Kelas", "Wali Kelas"],
+            [1, "20261010", "Budi Santoso", "X IPA 1", "Siti Aminah S.Pd."],
+            [2, "20261011", "Aisyah Putri", "X IPA 1", "Siti Aminah S.Pd."]
+          ];
+
+      const ws = XLSX.utils.aoa_to_sheet(rows);
       const wb = XLSX.utils.book_new();
-      const ws = XLSX.utils.aoa_to_sheet(aoa);
-      ws["!cols"] = isGuru
-        ? [{ wch: 6 }, { wch: 22 }, { wch: 30 }, { wch: 18 }, { wch: 24 }, { wch: 16 }]
-        : [{ wch: 6 }, { wch: 16 }, { wch: 30 }, { wch: 16 }, { wch: 28 }];
       XLSX.utils.book_append_sheet(wb, ws, isGuru ? "Template_PTK" : "Template_Siswa");
       XLSX.writeFile(wb, isGuru ? "Template_Import_PTK.xlsx" : "Template_Import_Siswa.xlsx");
       showToast("Template Excel (.xlsx) berhasil diunduh!");
@@ -3986,112 +4106,107 @@
     function handleImportFileUpload(e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
-      const ext = file.name.split(".").pop().toLowerCase();
-      if (!["xlsx", "xls"].includes(ext)) {
-        showToast("Gunakan file Excel (.xlsx atau .xls).");
-        e.target.value = "";
-        return;
-      }
       if (typeof XLSX === "undefined") {
-        showToast("Pustaka Excel sedang dimuat, coba lagi.");
+        showToast("Pustaka Excel belum siap, coba beberapa detik lagi.");
         return;
       }
       const reader = new FileReader();
       reader.onload = function(evt) {
-        const wb = XLSX.read(evt.target.result, { type: "array" });
-        const ws = wb.Sheets[wb.SheetNames[0]];
-        const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
-        document.getElementById("import-raw-textarea").value = rows
-          .filter(r => r.some(cell => String(cell).trim() !== ""))
-          .map(r => r.map(c => String(c).trim()).join("\t"))
-          .join("\n");
-        previewImportRows();
+        try {
+          const data = new Uint8Array(evt.target.result);
+          const workbook = XLSX.read(data, { type: "array" });
+          const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+          const aoa = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: "" });
+          const tsvText = aoa
+            .filter(row => row.some(cell => String(cell).trim() !== ""))
+            .map(row => row.map(cell => String(cell).replace(/\t/g, " ").trim()).join("\t"))
+            .join("\n");
+          document.getElementById("import-raw-textarea").value = tsvText;
+          previewImportRows();
+        } catch (err) {
+          showToast("Gagal membaca file Excel. Pastikan format .xlsx atau .xls valid.");
+        }
       };
       reader.readAsArrayBuffer(file);
     }
 
     function previewImportRows() {
       const raw = document.getElementById("import-raw-textarea").value || "";
-      const isGuru = appState.masterSubtab === "guru";
       const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const isGuru = appState.masterSubtab === "guru";
       const valid = [];
 
       lines.forEach(line => {
-        const cols = line.includes("\t") ? line.split("\t").map(c => c.trim()) : line.split("|").map(c => c.trim());
-        const firstLow = (cols[0] || "").toLowerCase();
-        const secondLow = (cols[1] || "").toLowerCase();
-        if (firstLow === "no" || firstLow === "nis" || firstLow === "nip" || secondLow === "nis" || secondLow === "nip") return;
+        let cols = line.split("\t").map(c => c.trim());
+        if (cols.length < 2) return;
 
-        // Jika kolom pertama berupa nomor urut (1, 2, 3...) dan kolom kedua NIS/NIP panjang
-        const hasNoCol = /^\d{1,4}$/.test(cols[0] || "") && String(cols[1] || "").length >= 4;
-        const dataCols = hasNoCol ? cols.slice(1) : cols;
+        const firstColLower = cols[0].toLowerCase();
+        const secondColLower = (cols[1] || "").toLowerCase();
+        if (firstColLower === "no" || firstColLower === "nis" || firstColLower === "nip" || secondColLower === "nis" || secondColLower === "nip") {
+          return;
+        }
 
-        if (isGuru) {
-          if (dataCols.length >= 2 && dataCols[0] && dataCols[1]) {
-            valid.push({
-              nip: dataCols[0],
-              nama: dataCols[1],
-              jenis: dataCols[2] || "Guru",
-              jabatan: dataCols[3] || "Guru Mapel",
-              noHp: dataCols[4] || "-"
-            });
-          }
-        } else {
-          if (dataCols.length >= 3 && dataCols[0] && dataCols[1]) {
-            valid.push({
-              nis: dataCols[0],
-              nama: dataCols[1],
-              kelas: dataCols[2] || "X Reguler A",
-              wali: dataCols[3] || "-"
-            });
-          }
+        // Jika kolom pertama adalah nomor urut (1, 2, 3...) dan ada >= 4 kolom, geser indeks agar No Urut diabaikan
+        if (/^\d{1,4}$/.test(cols[0]) && cols.length >= 4 && /^\d{5,}$/.test(cols[1])) {
+          cols = cols.slice(1);
+        }
+
+        if (isGuru && cols.length >= 2) {
+          valid.push({
+            nip: cols[0],
+            nama: cols[1],
+            jenis: cols[2] || "Guru",
+            jabatan: cols[3] || "Guru Mapel",
+            noHp: cols[4] || "-"
+          });
+        } else if (!isGuru && cols.length >= 3) {
+          valid.push({
+            nis: cols[0],
+            nama: cols[1],
+            kelas: cols[2],
+            wali: cols[3] || "-"
+          });
         }
       });
 
       parsedImportRows = valid;
-      document.getElementById("import-preview-badge").textContent = `Siap memproses: ${valid.length} baris valid terdeteksi.`;
+      document.getElementById("import-preview-badge").textContent = `Siap memproses: ${valid.length} baris valid dari Excel terdeteksi.`;
     }
 
     function submitImportMaster() {
       if (!parsedImportRows.length) {
-        showToast("Belum ada baris Excel valid untuk diimpor.");
+        showToast("Belum ada baris Excel valid yang siap diimpor.");
         return;
       }
       const isGuru = appState.masterSubtab === "guru";
       if (isGuru) {
         parsedImportRows.forEach(r => {
-          const gItem = {
-            id: genId("PTK"),
-            nip: r.nip,
-            nama: r.nama,
-            jenis: r.jenis,
-            jabatan: r.jabatan,
-            noHp: r.noHp,
-            status: "Aktif"
-          };
-          appState.data.guru.push(gItem);
-          syncUpsertGas("Guru", gItem.id, [gItem.id, gItem.nip, gItem.nama, gItem.jenis, gItem.jabatan, gItem.noHp, gItem.status]);
+          const gr = { id: genId("GR"), nip: r.nip, nama: r.nama, jenis: r.jenis, jabatan: r.jabatan, noHp: r.noHp };
+          appState.data.guru.unshift(gr);
+          syncUpsertGas("Guru", gr.id, [gr.id, gr.nip, gr.nama, gr.jenis, gr.jabatan, gr.noHp]);
         });
       } else {
         parsedImportRows.forEach(r => {
-          appState.data.siswa.push({
-            nis: r.nis,
-            nama: r.nama,
-            kelas: r.kelas,
-            wali: r.wali,
-            poin: 0
-          });
-          syncUpsertGas("Siswa", r.nis, [r.nis, r.nama, r.kelas, r.wali, 0]);
+          const existing = appState.data.siswa.find(s => s.nis === r.nis);
+          if (existing) {
+            existing.nama = r.nama;
+            existing.kelas = r.kelas;
+            existing.wali = r.wali;
+            syncUpsertGas("Siswa", existing.nis, [existing.nis, existing.nama, existing.kelas, existing.wali, existing.poin || 0]);
+          } else {
+            appState.data.siswa.unshift({ nis: r.nis, nama: r.nama, kelas: r.kelas, wali: r.wali, poin: 0 });
+            syncUpsertGas("Siswa", r.nis, [r.nis, r.nama, r.kelas, r.wali, 0]);
+          }
         });
       }
+      const count = parsedImportRows.length;
       saveCachedData();
-      populateSelectOptions();
       closeModal("modal-import-master");
       renderAll();
-      showToast(`${parsedImportRows.length} data berhasil diimpor & disimpan ke Google Sheets!`);
+      showToast(`${count} baris data Excel berhasil diimpor & tersinkron!`);
     }
 
-    /* ==================== TAB 7: AKUN & PENGATURAN + AUDIT LOG ==================== */
+    /* ==================== TAB 7: AKUN & PENGATURAN + NOTIFIKASI & PROFIL ==================== */
     function setSistemSubtab(sub) {
       appState.sistemSubtab = sub;
       saveSessionState();
@@ -4110,184 +4225,145 @@
       const wrap = document.getElementById("sistem-content-wrapper");
       if (!actWrap || !wrap) return;
 
-      const d = appState.data;
       if (sub === "pengguna") {
-        actWrap.innerHTML = `<button type="button" onclick="openAddPenggunaModal()" class="nb-btn-press btn-brand-solid px-3.5 py-2 rounded-xl text-xs font-extrabold">+ Tambah Akun</button>`;
-        wrap.innerHTML = `<div class="unified-list-card">${(d.pengguna || []).map((u, idx) => `
+        actWrap.innerHTML = `<button type="button" onclick="openUserFormModal()" class="nb-btn-press btn-brand-solid px-3.5 py-2 rounded-xl text-xs font-extrabold">+ Tambah Akun</button>`;
+        const users = appState.data.pengguna || [];
+        wrap.innerHTML = `<div class="unified-list-card">${users.map((u, idx) => `
           <div class="unified-list-row p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="flex items-start gap-2.5 min-w-0 flex-1">
+            <div class="flex items-start gap-2.5 min-w-0">
               <span class="w-6 h-6 rounded-lg bg-yellow-100 border border-slate-900 text-[11px] font-extrabold text-slate-900 flex items-center justify-center shrink-0 mt-0.5 tabular-nums">${idx + 1}</span>
-              <div class="min-w-0 flex-1">
-                <p class="text-xs sm:text-sm font-extrabold text-slate-900 break-words">${esc(u.nama)} <span class="text-slate-500 font-semibold">(@${esc(u.username)})</span></p>
-                <p class="text-[11px] font-semibold text-purple-700 break-words">${esc(u.roles)} ${u.refId ? `• ID: ${esc(u.refId)}` : ""}</p>
+              <div class="min-w-0 space-y-0.5">
+                <p class="text-xs sm:text-sm font-extrabold text-slate-900">${esc(u.nama)} <span class="text-slate-500 font-semibold">(@${esc(u.username)})</span></p>
+                <p class="text-[11px] font-bold text-purple-700">${esc(u.roles)}</p>
+                <p class="text-[11px] text-slate-500">Status: ${esc(u.status)} • Ref: ${esc(u.refId || "-")}</p>
               </div>
             </div>
-            <div class="flex items-center justify-between sm:justify-end gap-2 pl-8 sm:pl-0 shrink-0">
-              <span class="px-2.5 py-0.5 rounded-full ${u.status === "Aktif" ? "bg-emerald-200" : "bg-slate-200"} border border-slate-900 text-[10px] font-extrabold">${esc(u.status)}</span>
-              <div class="flex items-center gap-1.5">
-                <button type="button" onclick="editPenggunaModal('${esc(u.id)}')" class="nb-btn-press px-2.5 py-1 rounded-lg bg-yellow-200 border border-slate-900 text-[11px] font-extrabold text-slate-900">Edit</button>
-                <button type="button" onclick="deletePengguna('${esc(u.id)}')" class="nb-btn-press px-2.5 py-1 rounded-lg bg-rose-200 border border-slate-900 text-[11px] font-extrabold text-slate-900">Hapus</button>
-              </div>
+            <div class="flex items-center gap-2 pl-8 sm:pl-0 shrink-0">
+              <button type="button" onclick="openUserFormModal('${esc(u.id)}')" class="px-3 py-1.5 rounded-xl bg-yellow-200 border border-slate-900 text-xs font-extrabold">Edit</button>
+              ${u.id !== "USR-01" ? `<button type="button" onclick="deleteUserAccount('${esc(u.id)}')" class="px-3 py-1.5 rounded-xl bg-rose-200 border border-slate-900 text-xs font-extrabold">Hapus</button>` : ""}
             </div>
           </div>
         `).join("")}</div>`;
       } else if (sub === "pengaturan") {
         actWrap.innerHTML = "";
-        const cfg = d.pengaturan || {};
-        const currentGasUrl = API_CONFIG.getUrl();
+        const cfg = appState.data.pengaturan || {};
         wrap.innerHTML = `
-          <div class="space-y-4">
-            <form onsubmit="submitPengaturanSekolah(event)" class="nb-card p-5 space-y-4 max-w-xl">
-              <h4 class="text-sm font-extrabold text-slate-900">Identitas & Parameter Sekolah</h4>
+          <form onsubmit="submitPengaturanSekolah(event)" class="nb-card p-5 sm:p-6 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label class="text-xs font-extrabold text-slate-900">Nama Sekolah</label>
-                <input type="text" id="cfg-sekolah" value="${esc(cfg.NAMA_SEKOLAH || "")}" class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold" />
+                <input type="text" id="cfg-nama" value="${esc(cfg.NAMA_SEKOLAH || "")}" required class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-bold" />
               </div>
-              <div class="grid grid-cols-2 gap-3">
-                <div>
-                  <label class="text-xs font-extrabold text-slate-900">Tahun Ajaran</label>
-                  <input type="text" id="cfg-ta" value="${esc(cfg.TAHUN_AJARAN || "")}" class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold" />
-                </div>
-                <div>
-                  <label class="text-xs font-extrabold text-slate-900">Semester</label>
-                  <input type="text" id="cfg-sem" value="${esc(cfg.SEMESTER || "")}" class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold" />
-                </div>
+              <div>
+                <label class="text-xs font-extrabold text-slate-900">Kepala Sekolah</label>
+                <input type="text" id="cfg-kepsek" value="${esc(cfg.KEPALA_SEKOLAH || "")}" required class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-bold" />
               </div>
-              <div class="grid grid-cols-2 gap-3">
-                <div>
-                  <label class="text-xs font-extrabold text-slate-900">Nama Kepala Sekolah</label>
-                  <input type="text" id="cfg-kepsek" value="${esc(cfg.KEPALA_SEKOLAH || "")}" class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold" />
-                </div>
-                <div>
-                  <label class="text-xs font-extrabold text-slate-900">Batas Jam Masuk (Auto Absen)</label>
-                  <input type="time" id="cfg-jam-masuk" value="${esc(cfg.JAM_MASUK || "07:00")}" class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-bold" />
-                </div>
+              <div>
+                <label class="text-xs font-extrabold text-slate-900">Tahun Ajaran</label>
+                <input type="text" id="cfg-ta" value="${esc(cfg.TAHUN_AJARAN || "")}" required class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-bold" />
               </div>
-              <button type="submit" class="nb-btn-press btn-brand-solid px-4 py-2.5 rounded-xl text-xs font-extrabold">Simpan Pengaturan Sekolah</button>
-            </form>
-
-            <div class="nb-card p-5 space-y-3 max-w-xl">
-              <div class="flex items-center justify-between gap-2">
-                <h4 class="text-sm font-extrabold text-slate-900">Koneksi Backend Google Apps Script</h4>
-                <span class="px-2.5 py-0.5 rounded-full ${currentGasUrl ? "bg-emerald-200" : "bg-yellow-200"} border border-slate-900 text-[10px] font-extrabold">${currentGasUrl ? "Terhubung" : "Mode Lokal"}</span>
+              <div>
+                <label class="text-xs font-extrabold text-slate-900">Semester Aktif</label>
+                <select id="cfg-sem" class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-bold">
+                  <option value="Ganjil" ${cfg.SEMESTER === "Ganjil" ? "selected" : ""}>Ganjil</option>
+                  <option value="Genap" ${cfg.SEMESTER === "Genap" ? "selected" : ""}>Genap</option>
+                </select>
               </div>
-              <input type="text" id="cfg-gas-url" value="${esc(currentGasUrl)}" placeholder="https://script.google.com/macros/s/.../exec" class="nb-input w-full px-4 py-2.5 rounded-xl text-xs font-semibold" />
-              <div class="flex flex-wrap gap-2">
-                <button type="button" onclick="saveGasConnectionUrl()" class="nb-btn-press btn-brand-solid px-3.5 py-2 rounded-xl text-xs font-extrabold">Simpan URL</button>
-                <button type="button" onclick="testGasConnection()" class="btn-secondary-surface px-3.5 py-2 rounded-xl text-xs font-extrabold">Uji Koneksi</button>
+              <div>
+                <label class="text-xs font-extrabold text-slate-900">Ambang Batas Poin Pembinaan BK</label>
+                <input type="number" id="cfg-poin" value="${esc(cfg.AMBANG_POIN || "25")}" required class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-bold" />
+              </div>
+              <div>
+                <label class="text-xs font-extrabold text-slate-900">Jam Masuk Sekolah (WIB)</label>
+                <input type="time" id="cfg-jam" value="${esc(cfg.JAM_MASUK || "07:00")}" required class="nb-input w-full mt-1.5 px-4 py-2.5 rounded-xl text-xs font-bold" />
               </div>
             </div>
-          </div>
+            <div class="pt-3 border-t border-slate-900/15 space-y-2">
+              <label class="text-xs font-extrabold text-slate-900 flex items-center justify-between">
+                <span>URL Web App Google Apps Script (Backend Database)</span>
+                <span class="px-2 py-0.5 rounded-full ${API_CONFIG.getUrl() ? "bg-emerald-200" : "bg-yellow-200"} border border-slate-900 text-[10px] font-extrabold">${API_CONFIG.getUrl() ? "Terhubung Cloud" : "Belum Diatur"}</span>
+              </label>
+              <input type="url" id="cfg-gas-url" value="${esc(API_CONFIG.getUrl())}" placeholder="https://script.google.com/macros/s/.../exec" class="nb-input w-full px-4 py-2.5 rounded-xl text-xs font-mono" />
+              <p class="text-[11px] font-semibold text-slate-500">Isi dengan URL Web App deployment dari Google Apps Script agar seluruh data tersinkronisasi langsung dengan Google Sheets & Google Drive.</p>
+            </div>
+            <button type="submit" class="nb-btn-press btn-brand-solid px-5 py-2.5 rounded-xl text-xs font-extrabold">Simpan & Sinkronkan Pengaturan</button>
+          </form>
         `;
       } else {
         actWrap.innerHTML = "";
-        const logs = d.auditLog || [];
-        wrap.innerHTML = `<div class="unified-list-card">${logs.length ? logs.slice(0, 50).map((lg, idx) => `
+        const logs = appState.data.auditLog || [];
+        wrap.innerHTML = `<div class="unified-list-card">${logs.length ? logs.map((lg, idx) => `
           <div class="unified-list-row p-4 flex items-start gap-2.5">
             <span class="w-6 h-6 rounded-lg bg-slate-100 border border-slate-900 text-[11px] font-extrabold text-slate-900 flex items-center justify-center shrink-0 mt-0.5 tabular-nums">${idx + 1}</span>
-            <div class="min-w-0 flex-1">
-              <p class="text-xs font-extrabold text-slate-900 break-words">[${esc(lg.modul)}] ${esc(lg.aksi)} — ${esc(lg.detail)}</p>
-              <p class="text-[11px] text-slate-500">${esc(lg.timestamp)} • Oleh: ${esc(lg.username)} (${esc(lg.role)})</p>
+            <div class="min-w-0 flex-1 space-y-0.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-slate-900">[${esc(lg.modul)}] ${esc(lg.aksi)}</span>
+                <span class="text-[10px] font-semibold text-slate-500">${esc(lg.timestamp)}</span>
+              </div>
+              <p class="text-xs text-slate-700 break-words">${esc(lg.detail)}</p>
+              <p class="text-[10px] font-bold text-slate-500">Oleh: ${esc(lg.username)} (${esc(lg.role)})</p>
             </div>
           </div>
-        `).join("") : `<div class="p-6 text-center text-xs font-semibold text-slate-500">Belum ada catatan aktivitas audit.</div>`}</div>`;
+        `).join("") : `<div class="p-6 text-center text-xs font-semibold text-slate-500">Belum ada catatan aktivitas sistem.</div>`}</div>`;
       }
     }
 
-    function openAddPenggunaModal() {
-      document.getElementById("modal-user-title").textContent = "Tambah Akun Pengguna";
-      document.getElementById("musr-id").value = "";
-      document.getElementById("musr-username").value = "";
+    function openUserFormModal(idUser) {
+      const u = idUser ? (appState.data.pengguna || []).find(x => x.id === idUser) : null;
+      document.getElementById("modal-user-title").textContent = u ? "Edit Akun Pengguna" : "Tambah Akun Pengguna";
+      document.getElementById("musr-id").value = u ? u.id : "";
+      document.getElementById("musr-username").value = u ? u.username : "";
       document.getElementById("musr-pin").value = "";
-      document.getElementById("musr-nama").value = "";
-      document.getElementById("musr-refid").value = "";
-      document.getElementById("musr-status").value = "Aktif";
-      document.querySelectorAll("input[name='musr-role']").forEach(cb => cb.checked = false);
-      openModal("modal-user-form");
-    }
-
-    function editPenggunaModal(idUser) {
-      const u = (appState.data.pengguna || []).find(x => x.id === idUser);
-      if (!u) return;
-      document.getElementById("modal-user-title").textContent = "Edit Akun Pengguna";
-      document.getElementById("musr-id").value = u.id;
-      document.getElementById("musr-username").value = u.username;
-      document.getElementById("musr-pin").value = "";
-      document.getElementById("musr-nama").value = u.nama;
-      document.getElementById("musr-refid").value = u.refId || "";
-      document.getElementById("musr-status").value = u.status || "Aktif";
-      const roleList = normalizeRolesList(u.roles);
+      document.getElementById("musr-nama").value = u ? u.nama : "";
+      document.getElementById("musr-refid").value = u ? (u.refId || "") : "";
+      document.getElementById("musr-status").value = u ? u.status : "Aktif";
+      const roles = u ? normalizeRolesList(u.roles) : ["GURU"];
       document.querySelectorAll("input[name='musr-role']").forEach(cb => {
-        cb.checked = roleList.includes(cb.value);
+        cb.checked = roles.includes(cb.value);
       });
       openModal("modal-user-form");
-    }
-
-    function deletePengguna(idUser) {
-      const list = appState.data.pengguna || [];
-      const target = list.find(u => u.id === idUser);
-      if (!target) return;
-      if (appState.session && appState.session.idUser === idUser) {
-        showToast("Akun yang sedang aktif login tidak dapat dihapus.");
-        return;
-      }
-      const adminCount = list.filter(u => String(u.roles).includes("ADMIN")).length;
-      if (String(target.roles).includes("ADMIN") && adminCount <= 1) {
-        showToast("Minimal harus tersisa 1 akun Admin utama.");
-        return;
-      }
-      requestConfirm({
-        title: "Hapus Akun Pengguna?",
-        message: `Akun "${target.nama}" (@${target.username}) akan dihapus permanen.`,
-        danger: true,
-        onConfirm: () => {
-          appState.data.pengguna = list.filter(u => u.id !== idUser);
-          syncDeleteGas("Pengguna", idUser);
-          recordLocalAudit("PENGGUNA", "DELETE", idUser, `Menghapus akun ${target.username}`);
-          saveCachedData();
-          renderAll();
-          showToast("Akun pengguna dihapus dari Google Sheets.");
-        }
-      });
     }
 
     function submitDataPengguna(e) {
       e.preventDefault();
-      const editId = document.getElementById("musr-id").value.trim();
+      const id = document.getElementById("musr-id").value;
       const username = document.getElementById("musr-username").value.trim();
-      const pinBaru = document.getElementById("musr-pin").value.trim();
+      const pinRaw = document.getElementById("musr-pin").value.trim();
       const nama = document.getElementById("musr-nama").value.trim();
       const refId = document.getElementById("musr-refid").value.trim();
       const status = document.getElementById("musr-status").value;
-      const checkedRoles = Array.from(document.querySelectorAll("input[name='musr-role']:checked")).map(cb => cb.value);
-      const rolesStr = checkedRoles.length ? checkedRoles.join(",") : "GURU";
+      const selectedRoles = Array.from(document.querySelectorAll("input[name='musr-role']:checked")).map(cb => cb.value);
+      const rolesStr = selectedRoles.length ? selectedRoles.join(",") : "GURU";
 
-      const existing = (appState.data.pengguna || []).find(u => (editId && u.id === editId) || u.username.toLowerCase() === username.toLowerCase());
-      if (existing) {
-        existing.username = username;
-        existing.nama = nama;
-        existing.roles = rolesStr;
-        existing.refId = refId;
-        existing.status = status;
-        if (pinBaru) existing.pin = pinBaru;
-        syncUpsertGas("Pengguna", existing.id, [existing.id, existing.username, pinBaru || "__KEEP__", existing.nama, existing.roles, existing.refId, existing.kelasBinaan || "", existing.status, existing.lastLogin || "-"]);
-        recordLocalAudit("PENGGUNA", "UPDATE", existing.id, `Memperbarui akun ${username}`);
+      if (id) {
+        const idx = appState.data.pengguna.findIndex(u => u.id === id);
+        if (idx !== -1) {
+          const old = appState.data.pengguna[idx];
+          const updated = Object.assign({}, old, {
+            username,
+            pin: pinRaw || old.pin || "123456",
+            nama,
+            refId,
+            status,
+            roles: rolesStr
+          });
+          appState.data.pengguna[idx] = updated;
+          syncUpsertGas("Pengguna", updated.id, [updated.id, updated.username, updated.pin, updated.nama, updated.roles, updated.refId || "", updated.kelasBinaan || "", updated.status, updated.lastLogin || "-"]);
+        }
       } else {
-        const newId = genId("USR");
-        const initPin = pinBaru || "123456";
-        appState.data.pengguna.push({
-          id: newId,
+        const created = {
+          id: genId("USR"),
           username,
-          pin: initPin,
+          pin: pinRaw || "123456",
           nama,
           roles: rolesStr,
           refId,
           kelasBinaan: "",
           status,
           lastLogin: "-"
-        });
-        syncUpsertGas("Pengguna", newId, [newId, username, initPin, nama, rolesStr, refId, "", status, "-"]);
-        recordLocalAudit("PENGGUNA", "CREATE", newId, `Menambahkan akun ${username}`);
+        };
+        appState.data.pengguna.push(created);
+        syncUpsertGas("Pengguna", created.id, [created.id, created.username, created.pin, created.nama, created.roles, created.refId, created.kelasBinaan, created.status, created.lastLogin]);
       }
       saveCachedData();
       closeModal("modal-user-form");
@@ -4295,99 +4371,86 @@
       showToast("Akun pengguna tersimpan ke Google Sheets!");
     }
 
-    function submitPengaturanSekolah(e) {
-      e.preventDefault();
-      appState.data.pengaturan.NAMA_SEKOLAH = document.getElementById("cfg-sekolah").value.trim();
-      appState.data.pengaturan.TAHUN_AJARAN = document.getElementById("cfg-ta").value.trim();
-      appState.data.pengaturan.SEMESTER = document.getElementById("cfg-sem").value.trim();
-      appState.data.pengaturan.KEPALA_SEKOLAH = document.getElementById("cfg-kepsek").value.trim();
-      const jamMasukInp = document.getElementById("cfg-jam-masuk");
-      if (jamMasukInp && jamMasukInp.value) {
-        appState.data.pengaturan.JAM_MASUK = jamMasukInp.value;
-      }
-      syncSettingsGas(appState.data.pengaturan);
-      saveCachedData();
-      renderAll();
-      showToast("Pengaturan sekolah tersimpan ke Google Sheets!");
-    }
-    async function submitGantiPin(e) {
-      e.preventDefault();
-      const pinBaru = document.getElementById("ganti-pin-baru").value.trim();
-      if (appState.session && API_CONFIG.getUrl()) {
-        try {
-          await callGasApi("changePin", { newPin: pinBaru }, true);
-        } catch (err) {}
-      }
-      const usr = (appState.data.pengguna || []).find(u => appState.session && u.id === appState.session.idUser);
-      if (usr) usr.pin = pinBaru;
-      saveCachedData();
-      document.getElementById("ganti-pin-baru").value = "";
-      closeModal("modal-ganti-pin");
-      showToast("PIN keamanan tersimpan ke Google Sheets!");
-    }
-
-    function saveGasConnectionUrl() {
-      const inp = document.getElementById("cfg-gas-url");
-      if (!inp) return;
-      const val = inp.value.trim();
-      if (val && !val.startsWith("https://")) {
-        showToast("URL Web App harus diawali https://");
-        return;
-      }
-      API_CONFIG.setUrl(val);
-      recordLocalAudit("SISTEM", "CONFIG_API", "GAS_URL", val ? "Menyimpan endpoint Google Apps Script" : "Mengosongkan endpoint Google Apps Script");
-      saveCachedData();
-      renderSistemTab();
-      showToast(val ? "URL Backend Google Apps Script tersimpan!" : "URL Backend dikosongkan (Mode Offline).");
-    }
-
-    async function testGasConnection() {
-      const url = (document.getElementById("cfg-gas-url")?.value || API_CONFIG.getUrl()).trim();
-      if (!url) {
-        showToast("Masukkan URL Web App Google Apps Script terlebih dahulu.");
-        return;
-      }
-      showToast("Menguji koneksi ke Google Apps Script...");
-      try {
-        const res = await fetch(url, { method: "GET" });
-        const json = await res.json();
-        if (json && json.status === "ok") {
-          API_CONFIG.setUrl(url);
-          renderSistemTab();
-          showToast("Terhubung! Backend GAS aktif (" + (json.app || "SiMonitoring") + ")");
-        } else {
-          showToast("Respons diterima namun format tidak sesuai. Pastikan akses Web App = Anyone.");
+    function deleteUserAccount(idUser) {
+      requestConfirm({
+        title: "Hapus Akun Pengguna?",
+        message: "Akun ini tidak akan dapat masuk ke sistem lagi.",
+        danger: true,
+        onConfirm: () => {
+          appState.data.pengguna = (appState.data.pengguna || []).filter(u => u.id !== idUser);
+          syncDeleteGas("Pengguna", idUser);
+          saveCachedData();
+          renderAll();
+          showToast("Akun pengguna dihapus dari Google Sheets.");
         }
-      } catch (err) {
-        showToast("Gagal terhubung ke GAS. Periksa URL /exec dan izin deployment.");
-      }
+      });
     }
 
-    function getAvatarStorageKey() {
-      const uname = appState.session ? appState.session.username : "default";
-      return "SIMONITORING_AVATAR_" + uname;
+    async function submitPengaturanSekolah(e) {
+      e.preventDefault();
+      const gasUrlVal = document.getElementById("cfg-gas-url")?.value || "";
+      API_CONFIG.setUrl(gasUrlVal);
+
+      appState.data.pengaturan = {
+        NAMA_SEKOLAH: document.getElementById("cfg-nama").value.trim(),
+        KEPALA_SEKOLAH: document.getElementById("cfg-kepsek").value.trim(),
+        TAHUN_AJARAN: document.getElementById("cfg-ta").value.trim(),
+        SEMESTER: document.getElementById("cfg-sem").value,
+        AMBANG_POIN: document.getElementById("cfg-poin").value.trim(),
+        JAM_MASUK: document.getElementById("cfg-jam").value.trim()
+      };
+      recordLocalAudit("SISTEM", "UPDATE_SETTINGS", "PENGATURAN", "Memperbarui profil & pengaturan sekolah");
+      saveCachedData();
+      if (API_CONFIG.getUrl()) {
+        await syncSettingsGas(appState.data.pengaturan);
+        await syncFromGasBackend(true);
+      }
+      renderAll();
+      showToast("Pengaturan sekolah disimpan & disinkronkan ke Google Sheets!");
+    }
+
+    function openNotifModal() {
+      const roleLabel = appState.session ? (ROLE_LABELS[appState.session.activeRole] || appState.session.activeRole) : "Semua";
+      document.getElementById("notif-role-subtitle").textContent = "Saluran Peran: " + roleLabel;
+      const list = appState.data.notifikasi || [];
+      document.getElementById("notif-modal-list").innerHTML = list.length ? list.map(n => `
+        <div class="p-3.5 rounded-xl ${n.statusBaca === "Sudah Dibaca" ? "bg-slate-50" : "bg-yellow-50"} border border-slate-900 space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-xs font-extrabold text-slate-900">${esc(n.judul)}</p>
+            <span class="text-[10px] font-semibold text-slate-500">${esc(n.waktu)}</span>
+          </div>
+          <p class="text-xs text-slate-700 break-words">${esc(n.pesan)}</p>
+        </div>
+      `).join("") : `<p class="text-xs text-slate-500 text-center py-4">Tidak ada notifikasi.</p>`;
+      openModal("modal-notif");
+    }
+
+    function markAllNotifRead() {
+      (appState.data.notifikasi || []).forEach(n => n.statusBaca = "Sudah Dibaca");
+      saveCachedData();
+      updateNotifBadge();
+      openNotifModal();
+      showToast("Semua notifikasi ditandai dibaca.");
     }
 
     function applyUserAvatarDisplay() {
-      let dataUrl = "";
-      try { dataUrl = localStorage.getItem(getAvatarStorageKey()) || ""; } catch (e) {}
-      const pairs = [
-        { img: "header-avatar-img", init: "header-avatar-initials" },
-        { img: "dropdown-avatar-img", init: "dropdown-avatar-initials" },
-        { img: "modal-avatar-preview", init: "modal-avatar-initials" }
-      ];
-      pairs.forEach(p => {
-        const imgEl = document.getElementById(p.img);
-        const initEl = document.getElementById(p.init);
-        if (!imgEl || !initEl) return;
+      const uid = appState.session ? appState.session.idUser : "USR-01";
+      const dataUrl = localStorage.getItem("SIMONITORING_AVATAR_" + uid) || "";
+      [
+        ["header-avatar-img", "header-avatar-initials"],
+        ["dropdown-avatar-img", "dropdown-avatar-initials"],
+        ["modal-avatar-preview", "modal-avatar-initials"]
+      ].forEach(([imgId, initId]) => {
+        const img = document.getElementById(imgId);
+        const init = document.getElementById(initId);
+        if (!img || !init) return;
         if (dataUrl) {
-          imgEl.src = dataUrl;
-          imgEl.classList.remove("hidden");
-          initEl.classList.add("hidden");
+          img.src = dataUrl;
+          img.classList.remove("hidden");
+          init.classList.add("hidden");
         } else {
-          imgEl.src = "";
-          imgEl.classList.add("hidden");
-          initEl.classList.remove("hidden");
+          img.classList.add("hidden");
+          init.classList.remove("hidden");
         }
       });
     }
@@ -4397,82 +4460,51 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = function(evt) {
-        const img = new Image();
-        img.onload = function() {
-          const canvas = document.createElement("canvas");
-          const size = 180;
-          canvas.width = size;
-          canvas.height = size;
-          const ctx = canvas.getContext("2d");
-          const minSide = Math.min(img.width, img.height);
-          const sx = (img.width - minSide) / 2;
-          const sy = (img.height - minSide) / 2;
-          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-          const compressed = canvas.toDataURL("image/jpeg", 0.82);
-          try { localStorage.setItem(getAvatarStorageKey(), compressed); } catch (err) {}
-          applyUserAvatarDisplay();
-          showToast("Foto profil berhasil diperbarui!");
-        };
-        img.src = evt.target.result;
+        const uid = appState.session ? appState.session.idUser : "USR-01";
+        localStorage.setItem("SIMONITORING_AVATAR_" + uid, evt.target.result);
+        applyUserAvatarDisplay();
+        showToast("Foto profil diperbarui!");
       };
       reader.readAsDataURL(file);
     }
 
     function resetUserAvatar() {
-      try { localStorage.removeItem(getAvatarStorageKey()); } catch (e) {}
+      const uid = appState.session ? appState.session.idUser : "USR-01";
+      localStorage.removeItem("SIMONITORING_AVATAR_" + uid);
       applyUserAvatarDisplay();
       showToast("Foto profil dikembalikan ke inisial.");
     }
 
-    function openNotifModal() {
-      const roleText = appState.session ? (ROLE_LABELS[appState.session.activeRole] || appState.session.activeRole) : "Semua";
-      document.getElementById("notif-role-subtitle").textContent = "Saluran Aktif: " + roleText;
-      const list = appState.data.notifikasi || [];
-      document.getElementById("notif-modal-list").innerHTML = list.length ? list.map(n => `
-        <div class="p-3.5 rounded-2xl ${n.statusBaca === "Sudah Dibaca" ? "bg-slate-50" : "bg-yellow-50"} border border-slate-900 space-y-1">
-          <div class="flex items-center justify-between gap-2">
-            <p class="text-xs font-extrabold text-slate-900">${esc(n.judul)}</p>
-            <span class="text-[10px] font-semibold text-slate-500">${esc(n.tanggal)}</span>
-          </div>
-          <p class="text-xs text-slate-700 break-words">${esc(n.pesan)}</p>
-        </div>
-      `).join("") : `<p class="text-xs text-slate-500 text-center py-4">Tidak ada notifikasi.</p>`;
-      openModal("modal-notif");
-    }
-
-    function markAllNotifRead() {
-      (appState.data.notifikasi || []).forEach(n => {
-        if (n.statusBaca !== "Sudah Dibaca") {
-          n.statusBaca = "Sudah Dibaca";
-          syncUpsertGas("Notifikasi", n.id, [n.id, n.tanggal, n.targetRole || "ALL", n.targetUser || "ALL", n.judul, n.pesan, n.statusBaca]);
-        }
-      });
+    function submitGantiPin(e) {
+      e.preventDefault();
+      const pinBaru = document.getElementById("ganti-pin-baru").value.trim();
+      if (pinBaru.length < 4) return;
+      const uid = appState.session ? appState.session.idUser : "USR-01";
+      const u = (appState.data.pengguna || []).find(x => x.id === uid);
+      if (u) {
+        u.pin = pinBaru;
+        syncUpsertGas("Pengguna", u.id, [u.id, u.username, u.pin, u.nama, u.roles, u.refId || "", u.kelasBinaan || "", u.status, u.lastLogin || "-"]);
+      }
       saveCachedData();
-      updateNotifBadge();
-      openNotifModal();
-      showToast("Semua notifikasi ditandai dibaca & tersinkron ke Google Sheets.");
+      document.getElementById("ganti-pin-baru").value = "";
+      closeModal("modal-ganti-pin");
+      showToast("PIN keamanan diperbarui & tersinkron ke Google Sheets!");
     }
 
     /* ==================== INISIALISASI SAAT HALAMAN DIMUAT ==================== */
     document.addEventListener("DOMContentLoaded", () => {
       loadCachedData();
+      loadSyncQueue();
       applyDynamicSchoolBranding();
       updateHeaderDateTime();
-      setInterval(updateHeaderDateTime, 15000);
+      setInterval(updateHeaderDateTime, 30000);
 
-      // Auto-sync cepat setiap 8 detik & saat layar aplikasi dibuka kembali
-      let isSyncingNow = false;
-      setInterval(async () => {
-        if (appState.session && document.visibilityState === "visible" && !isSyncingNow) {
-          isSyncingNow = true;
-          try { await syncFromGasBackend(true); } finally { isSyncingNow = false; }
-        }
-      }, 8000);
-
-      document.addEventListener("visibilitychange", () => {
-        if (appState.session && document.visibilityState === "visible") {
-          syncFromGasBackend(true);
-        }
+      // Coba kirim ulang antrean sinkronisasi setiap 15 detik atau saat internet kembali online
+      setInterval(() => {
+        if (syncQueue.length > 0) processSyncQueue();
+      }, 15000);
+      window.addEventListener("online", () => {
+        if (syncQueue.length > 0) processSyncQueue();
       });
 
       const saved = loadSavedSession();
@@ -4496,7 +4528,10 @@
         setMasterSubtab(appState.masterSubtab);
         setSistemSubtab(appState.sistemSubtab);
         switchTab(appState.activeTab);
-        syncFromGasBackend(true);
+
+        if (API_CONFIG.getUrl()) {
+          processSyncQueue().then(() => syncFromGasBackend(true));
+        }
       }
 
       if (typeof lucide !== "undefined" && lucide.createIcons) lucide.createIcons();
