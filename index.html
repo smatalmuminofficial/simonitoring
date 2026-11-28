@@ -4252,6 +4252,80 @@
       });
     }
 
+    const RESETTABLE_SHEET_OPTIONS = [
+      { sheet: "Absensi", label: "Absensi Siswa", group: "Operasional" },
+      { sheet: "AbsensiGuru", label: "Absensi Guru", group: "Operasional" },
+      { sheet: "Izin", label: "Pengajuan Izin", group: "Operasional" },
+      { sheet: "Pelanggaran", label: "Pelanggaran Siswa", group: "Operasional" },
+      { sheet: "Pembinaan", label: "Pembinaan BK", group: "Operasional" },
+      { sheet: "Tugas", label: "Manajemen Tugas", group: "Operasional" },
+      { sheet: "KomentarTugas", label: "Diskusi Tugas", group: "Operasional" },
+      { sheet: "Agenda", label: "Agenda Kegiatan", group: "Operasional" },
+      { sheet: "Pengumuman", label: "Pengumuman", group: "Operasional" },
+      { sheet: "Notifikasi", label: "Notifikasi", group: "Operasional" },
+      { sheet: "AuditLog", label: "Audit Log", group: "Operasional" },
+      { sheet: "Siswa", label: "Master Siswa", group: "Master" },
+      { sheet: "Guru", label: "Master Guru & PTK", group: "Master" },
+      { sheet: "Kelas", label: "Master Kelas", group: "Master" },
+      { sheet: "JadwalPiket", label: "Jadwal Piket", group: "Master" },
+      { sheet: "MasterPoin", label: "Aturan Master Poin", group: "Master" },
+      { sheet: "Pengaturan", label: "Profil & Pengaturan", group: "Sistem" },
+      { sheet: "Pengguna", label: "Akun Pengguna (Reset ke Admin)", group: "Sistem" }
+    ];
+
+    function toggleResetPreset(preset) {
+      document.querySelectorAll("input[name='reset-sheet-chk']").forEach(cb => {
+        const grp = cb.getAttribute("data-group") || "";
+        if (preset === "OPERASIONAL") cb.checked = grp === "Operasional";
+        else if (preset === "NONE") cb.checked = false;
+      });
+    }
+
+    function submitSelectiveResetSheets() {
+      if (!API_CONFIG.getUrl()) {
+        showToast("URL Google Apps Script belum terpasang.");
+        return;
+      }
+      const selected = Array.from(document.querySelectorAll("input[name='reset-sheet-chk']:checked")).map(cb => cb.value);
+      const purgeOrphans = Boolean(document.getElementById("reset-purge-orphans")?.checked);
+
+      if (!selected.length && !purgeOrphans) {
+        showToast("Pilih minimal satu sheet yang ingin direset atau centang pembersihan sheet duplikat.");
+        return;
+      }
+
+      const daftarText = selected.length ? selected.join(", ") : "Hanya pembersihan sheet non-resmi/duplikat";
+      requestConfirm({
+        title: "Reset Sheet Terpilih di Spreadsheets?",
+        message: `Sheet berikut akan dikosongkan dan dibuat ulang header-nya (${daftarText}). Sheet lain yang tidak dicentang tetap aman.`,
+        danger: true,
+        onConfirm: async () => {
+          const btn = document.getElementById("btn-reset-selected-sheets");
+          if (btn) btn.disabled = true;
+          showToast("Memproses reset sheet terpilih di Google Spreadsheets...");
+          try {
+            const res = await callGasApi("resetSelectedSheets", {
+              sheets: selected,
+              purgeOrphans: purgeOrphans
+            }, true);
+            if (res && res.status === "ok") {
+              syncQueue = syncQueue.filter(q => !selected.includes(q.sheetName));
+              saveSyncQueue();
+              await syncFromGasBackend(true);
+              renderSistemTab();
+              showToast(res.message || "Sheet terpilih berhasil direset & disinkronkan!");
+            } else {
+              showToast((res && res.message) ? res.message : "Gagal mereset sheet terpilih.");
+            }
+          } catch (err) {
+            showToast("Gagal menghubungi Google Apps Script. Pastikan kode GAS terbaru sudah di-Deploy ulang.");
+          } finally {
+            if (btn) btn.disabled = false;
+          }
+        }
+      });
+    }
+
     function renderSistemTab() {
       const sub = appState.sistemSubtab;
       const actWrap = document.getElementById("sistem-contextual-actions");
@@ -4334,6 +4408,43 @@
                   <span>Kirim Perubahan Aplikasi ke Spreadsheets</span>
                 </button>
               </div>
+            </div>
+
+            <div class="nb-card p-5 sm:p-6 space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="space-y-0.5">
+                  <h4 class="text-sm font-extrabold text-slate-900">Reset & Bangun Ulang Sheet Terpilih</h4>
+                  <p class="text-xs text-slate-600 font-medium">Centang hanya sheet yang ingin dibersihkan/dibuat ulang header-nya di Spreadsheets. Data sheet lain tidak akan tersentuh.</p>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" onclick="toggleResetPreset('OPERASIONAL')" class="btn-secondary-surface px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold">Pilih Log Operasional</button>
+                  <button type="button" onclick="toggleResetPreset('NONE')" class="btn-secondary-surface px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold">Batal Centang</button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                ${RESETTABLE_SHEET_OPTIONS.map(opt => `
+                  <label class="info-box-neutral px-3 py-2 rounded-xl flex items-center justify-between gap-2 cursor-pointer hover:bg-yellow-50 transition">
+                    <span class="flex items-center gap-2 min-w-0">
+                      <input type="checkbox" name="reset-sheet-chk" value="${esc(opt.sheet)}" data-group="${esc(opt.group)}" class="rounded shrink-0" />
+                      <span class="text-xs font-bold text-slate-900 truncate">${esc(opt.label)}</span>
+                    </span>
+                    <span class="px-1.5 py-0.5 rounded bg-white border border-slate-900 text-[9px] font-extrabold shrink-0">${esc(opt.group)}</span>
+                  </label>
+                `).join("")}
+              </div>
+
+              <label class="info-box-amber p-3 rounded-xl flex items-start gap-2.5 cursor-pointer">
+                <input type="checkbox" id="reset-purge-orphans" checked class="mt-0.5 rounded shrink-0" />
+                <span class="text-xs font-bold text-slate-900 leading-snug">
+                  Sekaligus hapus tab/sheet lama yang kembar atau tidak termasuk 18 sheet resmi SiMonitoring, lalu lengkapi sheet resmi yang belum ada.
+                </span>
+              </label>
+
+              <button type="button" id="btn-reset-selected-sheets" onclick="submitSelectiveResetSheets()" class="nb-btn-press card-coral w-full sm:w-auto px-5 py-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-2">
+                <i data-lucide="rotate-ccw" class="w-4 h-4 shrink-0"></i>
+                <span>Reset & Buat Ulang Sheet Terpilih</span>
+              </button>
             </div>
           </div>
         `;
